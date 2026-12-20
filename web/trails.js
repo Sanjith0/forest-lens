@@ -1,4 +1,4 @@
-import {$,$$,escape as esc,level,icon,grades,gradeIcon,link,seats,unit,elevation,lengthText,clamp,dist,interp,densify,mapped,clipToPlot,publishedHeight,servesPeak} from './common.js';
+import {$,$$,escape as esc,level,icon,grades,gradeIcon,link,seats,unit,elevation,lengthText,clamp,dist,interp,densify,mapped,publishedHeight,servesPeak} from './common.js';
 import {TerrainMap} from './atlas.js';
 
 const abilities=['Green','Blue','Black','DoubleBlack','Extreme','TerrainPark'];
@@ -139,18 +139,17 @@ export function setupExplorer(data,openPlot){
   const {sources,peaks,routes,liftStats,parkSizes}=guide;
   const byId=new Map(features.map(f=>[f.id,f]));
   const byName=n=>features.find(f=>f.name===n);
-  const local=new Set(clipToPlot(features,data.meta).map(r=>r.feature.id));
   const content=$('#skiContent'),search=$('#routeSearch');
   const state={tab:'routes',peak:0,grade:'',kind:'',query:'',transfers:false,history:[]};
   let dispose=null,scrollTop=0,focusAfter=null;
   const selected=()=>state.history.at(-1);
   const atlas=new TerrainMap(data,{
     onPeak:(peak,name)=>{selectPeak(peak,true,name);},
-    onFeature:f=>open({feature:f}),onPlot:openPlot
+    onFeature:f=>open({feature:f}),onPlot:()=>openPlot('overview')
   });
   const routeParts=r=>r.features.map(byName).filter(Boolean);
   const mainFeature=r=>routeParts(r).find(f=>f.kind==='trail')||routeParts(r)[0];
-  const plotButton=()=>`<button data-plot class="plot-link">${icon('box')}<span>Explore the Peak 9 forest in 3D</span>${icon('right',15)}</button>`;
+  const plotButton=(peak=9)=>`<button data-plot="${peak?'peak'+peak:'all'}" class="plot-link">${icon('box')}<span>Explore ${peak?'Peak '+peak:'all peaks'} in 3D</span>${icon('right',15)}</button>`;
   const gradeKey=f=>f.kind==='trail'?grades[f.difficulty]:null;
   const tabName=()=>state.query?'directory':state.tab;
   function routeButton(r) {
@@ -237,7 +236,7 @@ export function setupExplorer(data,openPlot){
       const linkToDirectory=`<button class="text-go" data-see="directory">Browse all ${state.peak?'Peak '+state.peak+' ':''}trails &amp; lifts ${icon('arrow',16)}</button>`;
       content.innerHTML=`${state.transfers?'<p class="brief">These examples show named waypoints, not continuous GPS tracks. Check signs and lift access before changing peaks.</p>':''}
         ${selectedRoutes.length?selectedRoutes.map(routeButton).join(''):empty(missing)}
-        ${linkToDirectory}${!state.peak||state.peak===9?plotButton():''}`;
+        ${linkToDirectory}${plotButton(state.peak)}`;
     }else if(tab==='directory'){
       const results=directory();
       if(state.query)matches=new Set(results.map(f=>f.id));
@@ -307,17 +306,20 @@ export function setupExplorer(data,openPlot){
         <div class="detail-kind">${gradeIcon(grade,16)}<b>${esc(rating)}</b>
          ${!r&&gradeKey(f)&&f.difficulty!=='Extreme'?' · '+miniTag(f):''}</div>
         ${desc?`<p>${esc(desc)}</p>`:''}</div>
+      ${list.some(mapped)?`<button id="showRoute3D" class="plot-link">${icon('box')}<span>View ${r?'route':f.kind==='lift'?'lift':!f.lines.length?'area':f.kind==='hike'?'hike':'trail'} in 3D</span>${icon('right',15)}</button>`:''}
       ${r?`<div class="waypoints">${list.map(step).join('')}</div>`:liftSpecs(f)}
       ${mapped(f)?`<div class="metric-head"><span>${esc(r?f.name:f.kind==='lift'?'Ground beneath lift':'Mapped terrain')} · estimates</span><button id="refit" aria-label="Focus map" title="Focus map">${icon('fit',15)}</button></div>${metrics(f,t,atlas)}`:''}
       ${t?curveMarkup(t,f):''}
       ${notes.length?`<div class="geometry-note">${notes.map(esc).join(' ')}</div>`:''}
       ${!mapped(f)?`<button class="primary-go" data-reference>${icon('fold',17)} Open illustrated map</button>`:''}
-      ${list.some(v=>local.has(v.id))?plotButton():''}
       ${also.length?sectionName('Routes using this '+(f.kind==='lift'?'lift':'terrain'))+also.map(routeButton).join(''):''}
       <button class="text-go" data-area="${f.peak}">Peak ${f.peak} guide ${icon('arrow',15)}</button>
       ${r?source(r.source):source('terrain','Breck trail & lift directory')}
     </article>`;
     content.innerHTML=sections;
+    if($('#showRoute3D'))$('#showRoute3D').onclick=()=>openPlot({
+      title,ids:list.filter(mapped).map(v=>v.id),route:r
+    });
     if(t)dispose=bindProfile(t,atlas);
     if($('#refit'))$('#refit').onclick=()=>atlas.fit(true);
     return list;
@@ -436,6 +438,11 @@ export function setupExplorer(data,openPlot){
   });
   refresh();
   return {atlas,openFeature:id=>{
+    if(routes.includes(id)){
+      if(selected()?.route===id)atlas.fit(true);
+      else open({route:id});
+      return;
+    }
     const feature=byId.get(id);
     if(feature)open({feature});
   },show:()=>{atlas.resize();atlas.paint();},hide:()=>{

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-// Peak 9, lower 700 m plot. Units are metres, not exaggerated scene units.
+// Breckenridge, with extra detail in the Peak 9 survey. Units are metres.
 // Local +X follows the mapped uphill line; +Z points across it toward the
 // operator's booth. Tower chainages and cable elevations below are estimates
 // from projecting 2016 USGS 3DEP returns onto that line, cross-checked against
@@ -42,8 +42,8 @@ function batch() {
     for (const i of g.index.array) idx.push(base + i);
     tint(base * 3, paint, winter);
   }
-  function box(x,y,z, dx,dy,dz, paint, winter) {
-    m.makeScale(dx,dy,dz).setPosition(x,y,z);
+  function box(x,y,z, dx,dy,dz, paint, winter, yaw=0) {
+    m.makeRotationY(yaw).scale(scale.set(dx,dy,dz)).setPosition(x,y,z);
     stamp(cube, paint, winter);
   }
   // Round stock between arbitrary points. A square section makes a short beam.
@@ -63,6 +63,22 @@ function batch() {
     idx.push(base,base+1,base+2,base,base+2,base+3);
     tint(base * 3, paint, winter);
   }
+  // Three shared vertices per rope section, with radial normals. Keep both
+  // cables continuous through every support instead of capping each segment.
+  function rope(path, radius) {
+    color.setHex(0x353c42);
+    for (let i=0;i<path.length;i++) {
+      const {x,y,z,u,v}=path[i], k=pos.length/3;
+      for (let j=0;j<3;j++) {
+        const ny=j===0?1:-.5, w=j===0?0:j===1?.866:-.866;
+        pos.push(x-v*w*radius,y+ny*radius,z+u*w*radius);
+        norm.push(-v*w,ny,u*w);
+        col.push(color.r,color.g,color.b);
+        const a=k+j,d=k+(j+1)%3;
+        if (i) idx.push(a-3,d-3,a,d-3,d,a);
+      }
+    }
+  }
   function finish(material) {
     const g = new THREE.BufferGeometry();
     for (const [name, values] of [['position', pos],['normal',norm],['color',col]])
@@ -80,7 +96,7 @@ function batch() {
       attr.needsUpdate = true;
     }};
   }
-  return {box,bar,quad,finish};
+  return {box,bar,quad,rope,finish};
 }
 
 function nameboards(parent, y) {
@@ -404,20 +420,20 @@ function catenary(b, supports, width, radius, spacing, carrier) {
   }
 }
 
-function quicksilver(b, ground, length) {
+function quicksilver(b, ground) {
   const dy=ground(0,.75)-14.05;
   terminal(b,ground,dy);
   // [along, elevation, cross, estimated unloaded sag in preceding span]
   const spans = [[14.2,17.96,.75,0],[25.3,18.52,.77,.08],[64.8,28.14,.73,.39],
     [108,33.34,.68,.44],[191.8,40.65,.56,1.16],[320,53.96,.36,2.53],
-    [454.6,71.43,.10,2.74],[length-2.5,73.15,.04,.24]];
+    [454.6,71.43,.10,2.74]];
   for (const p of spans) p[1]+=dy;
-  for (let i=1;i<spans.length-1;i++) {
-    const [x,y,z]=spans[i], a=spans[i-1], d=spans[i+1];
+  for (let i=1;i<spans.length;i++) {
+    const [x,y,z]=spans[i], a=spans[i-1], d=spans[i+1] || [484,73+dy];
     tower(b,x,y,z,ground(x,z),(d[1]-a[1])/(d[0]-a[0]),i===1);
   }
   catenary(b,spans,2.65,.071,34.45,chair);
-  return 18.38+dy;
+  return {anchor:18.38+dy, last:spans.at(-1)};
 }
 
 function platter(b,ground,length) {
@@ -443,6 +459,7 @@ function platter(b,ground,length) {
     bar([x-dir*.38,y-.5,w],[x-dir*.38,y-1.83,w],.048,0xc7a342);
     bar([x-dir*.38,y-1.83,w],[x-dir*.38,y-1.96,w],.23,rubber,9);
   });
+  return spans[0];
 }
 
 function carpet(b, ground, length) {
@@ -490,48 +507,357 @@ function villageCover(b, ground, length) {
   }
 }
 
-export function buildLifts({localRoutes,groundAt,meta}) {
+// --- Resort network ------------------------------------------------------
+// Preserve the vertices in the route extract, including switch points. The
+// SuperConnect has two mapped sections meeting at the same loading station.
+// A disconnected part is never joined to the previous one by a new line.
+// https://liftblog.com/peak-8-superconnect-breckenridge-co/
+// https://liftblog.com/breckconnect-gondola-breckenridge-co/
+// https://liftblog.com/snowflake-breckenridge-co/
+// https://liftblog.com/a-breckenridge-co/
+// https://liftblog.com/beaver-run-superchair-breckenridge-co/
+function pathsFor(feature, x0, z0) {
+  const paths=[];
+  for (const line of feature.lines) {
+    if (line.length<2) continue;
+    let path=paths.at(-1), p=path?.at(-1);
+    if (p && Math.hypot(line[0][0]-x0-p.x,z0-line[0][1]-p.z)<.01)
+      p.stop='mid';
+    else { path=[]; paths.push(path); p=null; }
+    for (const [e,n] of line) {
+      const x=e-x0,z=z0-n, d=p ? Math.hypot(x-p.x,z-p.z) : 0;
+      if (p && d<.01) continue;
+      p={x,z,s:(p?.s||0)+d};
+      path.push(p);
+    }
+  }
+  return paths.filter(path=>path.length>=2);
+}
+
+function liftStyle(f) {
+  const cabin=f.type==='gondola', tow=f.type==='t-bar';
+  const fixed=['double','triple'].includes(f.type) || f.name==='Zendo Chair';
+  const quick=f.name==='Quicksilver SuperChair';
+  return {
+    name:f.name, cabin,tow,fixed,quick,seats:f.capacity,
+    gauge:cabin?3.3:tow?1.07:fixed?1.94:f.capacity===6?2.65:2.42,
+    pitch:cabin?47:tow?15:fixed?26:quick?34.45:36,
+    span:cabin?114:tow?49:fixed?68:99,
+    body:f.name==='Beaver Run SuperChair'?0x995832:quick?0x92887c:cabin?0x686e75:0x858c94,
+  };
+}
+
+function normalize(dx,dz) {
+  const len=Math.hypot(dx,dz)||1;
+  return [dx/len,dz/len];
+}
+
+// Plan the spans on the mapped polyline, not a straight line joining its
+// endpoints. Only the Quicksilver base has surveyed sheave heights. Elsewhere
+// infer spans from grade and clearance, retaining bends and terminal positions.
+function liftProfile(path, style, ground, join) {
+  const {name,cabin,tow,fixed,gauge}=style, first=path[0], last=path.at(-1);
+  first.stop='base'; last.stop='top';
+  for (let i=1;i<path.length-1;i++) {
+    const a=path[i-1],p=path[i],d=path[i+1];
+    const [u,v]=normalize(p.x-a.x,p.z-a.z), [r,t]=normalize(d.x-p.x,d.z-p.z);
+    if (cabin && u*r+v*t<.9) p.stop='mid';
+    else if (name==='Snowflake' && i===2) p.stop='platform';
+    else if (u*r+v*t<.9) p.stop='turn';
+  }
+  // Approximate upper Quicksilver support chainages from tower shadows in
+  // the 2023 town orthophoto. Positions in the tree shade are interpolated.
+  // Carry both ropes from the exact last detailed tower, not the old tile edge.
+  const anchors=[];
+  if (join) {
+    first.x=join[0]; first.s=join[0]; first.z=join[2]; first.stop='splice';
+    anchors.push(558,664,773,902,1030,1133,1237,1348,1470,1575,1665);
+  } else if (name==='A-Chair') anchors.push(804); // mid-unload in the NAIP corridor
+  else if (name==='Peak 8 SuperConnect') anchors.push(94,174,668,753);
+  const nodes=[first];
+  for (let i=1;i<path.length;i++) {
+    const a=path[i-1],d=path[i], span=d.s-a.s;
+    const cuts=anchors.filter(s=>s>a.s && s<d.s);
+    if (!join && !tow && span>90) {
+      if (a.stop && a.stop!=='turn') cuts.push(a.s+29);
+      if (d.stop && d.stop!=='turn') cuts.push(d.s-29);
+    }
+    cuts.push(d.s); cuts.sort((a,b)=>a-b);
+    let start=a.s;
+    for (const end of cuts) {
+      const n=join?1:Math.ceil((end-start)/style.span);
+      for (let j=1;j<=n;j++) {
+        const s=start+(end-start)*j/n,t=(s-a.s)/span;
+        if (end===d.s && j===n) nodes.push(d);
+        else nodes.push({s,x:a.x+t*(d.x-a.x),z:a.z+t*(d.z-a.z),
+          stop:name==='A-Chair' && s===804?'platform':null});
+      }
+      start=end;
+    }
+  }
+  for (let i=0;i<nodes.length;i++) {
+    const p=nodes[i], a=nodes[i-1]||p, d=nodes[i+1]||p;
+    const [au,av]=normalize(p.x-a.x,p.z-a.z), [du,dv]=normalize(d.x-p.x,d.z-p.z);
+    [p.u,p.v]=normalize(au+du,av+dv);
+    if (p.stop==='splice') { p.u=1; p.v=0; }
+    p.g=ground(p.x,p.z);
+    const edge=Math.max(p.g,ground(p.x-gauge*p.v,p.z+gauge*p.u),ground(p.x+gauge*p.v,p.z-gauge*p.u));
+    let height=cabin?16:tow?4.55:fixed?10.3:12.9;
+    if (p.stop && p.stop!=='turn') height=cabin?5.4:tow?3.8:4.3;
+    else if (!tow && (a.stop || d.stop)) height=cabin?11:8.6;
+    // The Peak 8 line passes OVER Beaver Run and C-Chair. Bracket each
+    // crossing with high towers instead of placing a support on top of it.
+    if (name==='Peak 8 SuperConnect' &&
+       (Math.abs(p.s-133)<43 || Math.abs(p.s-711)<45)) height=28;
+    p.y=p.stop==='splice'?join[1]:edge+height;
+    p.sag=Math.min(3.2,(p.s-a.s)**2*(tow?.00017:.000155));
+  }
+  // Check the interior of both spans. Raise supports rather than lifting
+  // isolated rope samples: each run remains a smooth, continuous parabola.
+  for (let i=1;i<nodes.length;i++) {
+    const a=nodes[i-1],d=nodes[i],count=Math.max(4,Math.ceil((d.s-a.s)/6));
+    let deficit=0;
+    for (let j=1;j<count;j++) {
+      const t=j/count, f=1-t;
+      const x=a.x*f+d.x*t,z=a.z*f+d.z*t;
+      const dx=(a.v*f+d.v*t)*gauge,dz=(a.u*f+d.u*t)*gauge;
+      const floor=Math.max(ground(x-dx,z+dz),ground(x+dx,z-dz));
+      const need=tow?3.15:cabin?8.2:6.2;
+      const factor=(a.stop?0:f)+(d.stop?0:t);
+      const clearance=factor*need+(1-factor)*(tow?2.8:3.8);
+      const gap=floor+clearance-(a.y*f+d.y*t-4*d.sag*t*f);
+      deficit=Math.max(deficit,gap/Math.max(.15,factor));
+    }
+    if (!a.stop) a.y+=deficit;
+    if (!d.stop) d.y+=deficit;
+  }
+  return nodes;
+}
+
+// Terminal and tower fittings are expressed in metres along/across the
+// local tangent. Only the frame rotates, never the vertical supports.
+function fittings(b,p,ground) {
+  const yaw=-Math.atan2(p.v,p.u);
+  const at=(s,h,w)=>[p.x+s*p.u-w*p.v,p.y+h,p.z+s*p.v+w*p.u];
+  const box=(s,h,w,dx,dy,dz,paint,wet)=>b.box(...at(s,h,w),dx,dy,dz,paint,wet,yaw);
+  const post=(s,w,h,r,paint)=>{
+    const [x,y,z]=at(s,h,w),g=ground(x,z);
+    if (g>y) return;
+    b.bar([x,g-.45,z],[x,y,z],r,paint,8);
+    b.box(x,g-.04,z,r*2.98,.59,r*2.98,0xa39e95,snow,yaw);
+  };
+  return {at,box,post};
+}
+
+function lineTower(b,p,style,ground) {
+  const {gauge:w,tow}=style;
+  const {at,box}=fittings(b,p,ground);
+  const radius=tow?.17:.38, y=p.y-(tow?.12:.46);
+  b.bar([p.x,p.g-.56,p.z],[p.x,y,p.z],radius,iron,7);
+  b.bar([p.x,p.g-.32,p.z],[p.x,p.g+(tow?.85:1.74),p.z],radius*1.5,0xdca92d,7);
+  box(0,tow?-.15:-.44,0,tow?.25:.48,tow?.22:.36,2*w+.64,steel);
+  for (const side of sides) {
+    const z=side*w;
+    box(0,-.20,z,tow?1.45:3.54,tow?.26:.35,tow?.24:.39,iron);
+    if (tow) continue;
+    b.bar(at(0,-1.87,0),at(0,-.39,z*.87),.116,steel,4);
+    box(0,-.10,z,3.78,.113,.45,zinc);
+    box(0,.14,z+side*.32,.105,1.03,.103,steel);
+  }
+  if (!tow) {
+    box(0,.61,0,.077,.09,2*w+.74,zinc);
+    box(0,.24,0,.13,.9,.13,steel);
+  }
+}
+
+function endStation(b,p,style,ground) {
+  const {gauge:w,tow,fixed,cabin,quick,body}=style;
+  const {at,box,post}=fittings(b,p,ground);
+  const mid=p.stop==='mid', platform=p.stop==='platform', turn=p.stop==='turn';
+  if (tow || fixed || turn || platform) {
+    // Exposed bullwheel, or a straight-through low platform on the two old
+    // fixed-grip lines. A bend is not automatically a boarding station.
+    post(0,0,.24,tow?.24:.39,steel);
+    if (!platform) {
+      b.bar(at(0,-.148,0),at(0,.107,0),w,iron,16);
+      b.bar(at(0,.11,0),at(0,.18,0),w*.87,steel,16);
+    }
+    box(0,.21,0,1.26,.26,w*2+.42,zinc);
+    if (!turn && !platform) {
+      box(0,.67,0,tow?1.54:3.85,.74,w*1.62,0x687278);
+      box(0,1.1,0,tow?1.69:4.03,.14,w*1.79,zinc,snow);
+    }
+    if (platform) {
+      for (const side of sides) box(0,-.15,w*side,6.3,.27,.4,steel);
+      for (const s of [-2.45,2.45]) post(s,0,.11,.25,iron);
+    }
+    return;
+  }
+  const half=cabin?12.9:mid?13.2:quick?10.85:9.1;
+  // The upper Quicksilver roof sits almost entirely below the route end.
+  const center=quick?-8.6:mid?0:p.stop==='top'?-2.4:2.4;
+  const left=center-half,right=center+half, width=mid&&cabin?7.75:w+1.38;
+  const bottom=-.16, eave=cabin?2.09:1.45, top=eave+(cabin?1.2:1.36);
+  for (const side of sides) {
+    const s=center+side*half*.68;
+    post(s,0,-.05,.51,quick?bronze:steel);
+    box(s,-.32,0,1.16,.42,w*2+.2,iron);
+    box(center,-.04,side*width,2*half,.28,.155,trim);
+    box(center,.43,side*(width+.07),half*.92,.54,.12,scarlet);
+    box(center,-.26,side*w,2*half+.75,.22,.31,iron);
+  }
+  box(center,(bottom+eave)*.5,0,2*half,eave-bottom,width*2,body);
+  // Curved shell, glazed gable, and a smoke-blue band at each shoulder.
+  for (let j=-4;j<4;j++) {
+    const h=t=>eave+(top-eave)*(1-t*t);
+    const a=j/4,d=(j+1)/4;
+    const band=Math.abs(j+.5)>2;
+    b.quad(at(left,h(a),a*width),at(left,h(d),d*width),at(right,h(d),d*width),at(right,h(a),a*width),
+      band?0x364758:0xa5a9aa,band?undefined:snow);
+    for (const s of [left-.021,right+.021]) {
+      const l=at(s,h(a),a*width),r=at(s,h(d),d*width);
+      b.quad(at(s,.12,a*width),l,r,at(s,.12,d*width),glass);
+      b.bar(l,r,.094,trim,4);
+      if (!(j%2)) b.bar(at(s,.08,a*width),l,.059,steel,4);
+    }
+  }
+  for (const s of [left-.06,right+.06]) box(s,eave*.79,0,.097,.086,width*2,steel);
+  for (const side of sides) {
+    const s=center+side*(half+.58);
+    box(s,-.19,0,.63,.32,w*2+.69,steel);
+    for (const k of sides) box(s,-.05,k*w,1.39,.41,.54,iron);
+  }
+}
+
+// One small, shared carrier template per capacity. Chair and cabin hardware
+// remains upright on steep runs while each grip follows its own cable.
+function carrierGeometry(style,material) {
+  const b=batch(), {box,bar}=b;
+  if (style.tow) {
+    box(0,-.16,0,.34,.35,.28,iron);
+    box(0,-1.16,0,.088,1.95,.088,0xd7ab4a);
+    if (style.seats===2) box(0,-2.07,0,.14,.14,1.13,rubber);
+    else bar([0,-2.01,0],[0,-2.12,0],.23,rubber,8);
+  } else if (style.cabin) {
+    box(0,-.61,0,.19,1.22,.25,iron);
+    box(0,-1.26,0,2.11,.34,2.27,steel);
+    box(0,-2.10,0,2.09,1.42,2.23,0x223b4b);
+    box(0,-3.02,0,2.06,.47,2.24,0x858e97);
+    box(0,-3.33,0,1.87,.18,2.06,iron);
+    for (const side of sides) {
+      box(0,-2.11,side*1.13,.09,1.43,.06,zinc);
+      box(0,-2.89,side*1.14,1.71,.134,.06,scarlet);
+      for (const x of [-1,1]) box(x,-2.11,side*1.09,.15,1.5,.155,steel);
+    }
+  } else {
+    const width=style.seats*.57+.25;
+    box(0,-.50,0,.136,1.08,.123,steel);
+    box(0,-1.06,0,.113,.115,width,zinc);
+    for (const side of sides) box(0,-1.94,side*width*.5,.101,1.87,.101,steel);
+    box(.18,-2.88,0,.72,.159,width+.08,rubber);
+    box(-.085,-2.35,0,.155,.53,width,0x2c3338);
+    box(.27,-2.24,0,.464,.07,width+.1,steel);
+  }
+  return b.finish(material).mesh.geometry;
+}
+
+function buildLine(b,nodes,style,ground,placements) {
+  for (const p of nodes) {
+    if (p.stop==='splice') continue;
+    if (p.stop) endStation(b,p,style,ground);
+    else lineTower(b,p,style,ground);
+  }
+  for (const side of sides) {
+    const w=side*style.gauge, cable=[];
+    const edge=p=>({x:p.x-p.v*w,y:p.y,z:p.z+p.u*w,u:p.u,v:p.v});
+    let next=nodes[0].s+style.pitch*(side>0?.70:.54);
+    if (style.quick) {
+      const phase=14.2+style.pitch*(side>0?.65:.26);
+      next=phase+Math.ceil((nodes[0].s-phase)/style.pitch)*style.pitch;
+    }
+    cable.push(edge(nodes[0]));
+    for (let i=1;i<nodes.length;i++) {
+      const a=nodes[i-1],d=nodes[i],span=d.s-a.s;
+      const p=edge(a),q=edge(d);
+      const n=Math.max(3,Math.ceil(span/10));
+      const at=t=>({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t-4*d.sag*t*(1-t),
+        z:p.z+(q.z-p.z)*t,u:p.u+(q.u-p.u)*t,v:p.v+(q.v-p.v)*t});
+      const yaw=-Math.atan2(q.z-p.z,q.x-p.x)+(side>0?Math.PI:0);
+      for (let j=1;j<=n;j++) cable.push(at(j/n));
+      for (;next<d.s;next+=style.pitch) {
+        const away=style.tow?2:style.fixed?4:12;
+        if ((a.stop && a.stop!=='splice' && next-a.s<away) || (d.stop && d.s-next<away)) continue;
+        const {x,y,z}=at((next-a.s)/span);
+        placements.push(new M().makeRotationY(yaw).setPosition(x,y,z));
+      }
+    }
+    b.rope(cable,style.tow?.053:.092);
+  }
+}
+
+function facilityDescription(style) {
+  if (style.cabin) return 'The mapped line bends at Shock Hill and Peak 7 on its way from town to Peak 8. The cabins, station roofs and tower spacing are approximate.';
+  if (style.tow) return 'This surface lift follows the mapped learning slope or tow line. The supports and handles are approximate.';
+  if (style.name==='Peak 8 SuperConnect') return 'The line passes above Beaver Run and C-Chair, then turns at the intermediate loading station. The tower spacing and cable heights are approximate.';
+  if (style.name==='Snowflake') return 'The mapped route includes an intermediate loading area and a turn on the way to Peak 8. The towers and pulley arrangement are approximate.';
+  return 'A '+style.seats+'-seat chairlift follows the mapped line. The stations, support spacing and cable heights are modeled approximations.';
+}
+
+export function buildLifts({localRoutes,features,groundAt,meta}) {
   const group=new THREE.Group(), items=[], updates=[];
   let apron, showDetail=true, isWinter=false;
   const setGroundDetail = on => {
     showDetail=on;
     if (apron) apron.visible=showDetail && !isWinter;
   };
-  group.name='Peak 9 • Lift facilities';
+  group.name='Breckenridge • Lift facilities';
   const material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
   const [east,north]=meta.origin_utm, half=meta.size/2;
-  for (const {feature,lines} of localRoutes) {
-    if (feature.kind!=='lift') continue;
+  const templates=new Map(), carriers=[];
+  const routes=features ?? localRoutes.map(r=>r.feature);
+  for (const feature of routes) {
+    if (feature.kind!=='lift' || !feature.lines.length) continue;
     const {name,type}=feature;
     const isChair=name==='Quicksilver SuperChair', isTow=name==='Camelback Platter';
     const village=name==='Village Carpet A' || name==='Village Carpet B';
-    if (!isChair && !isTow && type!=='conveyor') continue;
-    const start=lines[0][0], end=lines[0].at(-1);
+    const detailed=isChair || isTow || type==='conveyor';
+    const start=feature.lines[0][0], end=feature.lines[0].at(-1);
     const x=start[0]-east-half, z=north+half-start[1];
     const dx=end[0]-start[0], dz=start[1]-end[1], length=Math.hypot(dx,dz);
     if (length<1) continue;
     const u=dx/length, v=dz/length;
     const ground=(s,w)=>groundAt(x+u*s-v*w,z+v*s+u*w);
-    const b=batch();
+    const b=batch(), style=liftStyle(feature), placements=[];
     let item;
     if (isChair) {
-      const y=quicksilver(b,ground,length);
-      item={name,kind:'Chairlift',position:[x-v*.75,y,z+u*.75],
-        description:'Two loading tracks feed six-seat chairs at the Village base. The cables continue beyond the plot toward the upper terminal.'};
+      const {anchor,last}=quicksilver(b,ground);
+      const nodes=liftProfile([{x:0,z:0,s:0},{x:length,z:0,s:length}],style,ground,last);
+      buildLine(b,nodes,style,ground,placements);
+      item={name,kind:'Chairlift',position:[x-v*.75,anchor,z+u*.75],
+        description:'Two loading tracks feed six-seat chairs at the Village base. The model follows the full mapped line to the upper terminal. Tower positions and cable heights are approximate.'};
     } else if (isTow) {
-      platter(b,ground,length);
-      item={name,kind:'Surface lift',position:[x,ground(0,0)+2.8,z],
+      const [s,h,w]=platter(b,ground,length);
+      item={name,kind:'Surface lift',position:[x+u*s-v*w,h,z+v*s+u*w],
         description:'A low cable carries individual platter handles up the edge of the learning slope.'};
-    } else {
+    } else if (type==='conveyor') {
       carpet(b,ground,length);
       item={name,kind:'Learning carpet',position:[x+dx/2,ground(length/2,0)+.43,z+dz/2],
         description:village
           ? 'The winter model shows the learning conveyor. In other seasons, a low cover follows the pale strip visible between parked cars in the 2023 aerial image.'
           : 'A short surface conveyor follows the grade of the beginner area. The belt is shown covered outside winter.'};
+    } else {
+      const parts=pathsFor(feature,east+half,north+half);
+      if (!parts.length) continue;
+      for (const path of parts) {
+        const nodes=liftProfile(path,style,groundAt);
+        buildLine(b,nodes,style,groundAt,placements);
+        item??={name,kind:style.cabin?'Gondola':style.tow?'Surface lift':'Chairlift',
+          position:[nodes[0].x,nodes[0].y,nodes[0].z],description:facilityDescription(style)};
+      }
     }
     const {mesh,update}=b.finish(material);
     mesh.name=name; mesh.userData.facility=item;
-    mesh.position.set(x,0,z); mesh.rotation.y=-Math.atan2(v,u);
+    if (detailed) { mesh.position.set(x,0,z); mesh.rotation.y=-Math.atan2(v,u); }
     if (isChair) {
       nameboards(mesh,item.position[1]);
       apron=loadingApron(mesh,groundAt,meta,u,v);
@@ -544,8 +870,29 @@ export function buildLifts({localRoutes,groundAt,meta}) {
       updates.push(winter=>{ mesh.geometry=winter ? belt : cover; });
     }
     group.add(mesh); items.push(item); updates.push(update);
+    if (placements.length) {
+      const key=type+':'+style.seats;
+      if (!templates.has(key)) templates.set(key,carrierGeometry(style,material));
+      const moving=new THREE.InstancedMesh(templates.get(key),material,placements.length);
+      placements.forEach((m,i)=>moving.setMatrixAt(i,m));
+      moving.name=name+' • carriers'; moving.userData.facility=item;
+      moving.position.copy(mesh.position); moving.rotation.copy(mesh.rotation);
+      moving.castShadow=moving.receiveShadow=true;
+      moving.computeBoundingBox(); moving.computeBoundingSphere();
+      moving.updateMatrix();
+      const bounds=moving.boundingBox.clone().applyMatrix4(moving.matrix);
+      carriers.push({moving,bounds});
+      group.add(moving);
+    }
   }
-  return {group,items,setGroundDetail,updateSeason(season){
+  // Hide only sub-pixel carriers at wide overview distances. The actual
+  // route, both cables, towers and terminals remain present at every zoom.
+  const eye=new V();
+  function frame(camera,exag=1) {
+    eye.copy(camera.position); eye.y/=exag;
+    for (const {moving,bounds} of carriers) moving.visible=bounds.distanceToPoint(eye)<2100;
+  }
+  return {group,items,setGroundDetail,frame,updateSeason(season){
     isWinter=season==='winter';
     for (const update of updates) update(isWinter);
     setGroundDetail(showDetail);

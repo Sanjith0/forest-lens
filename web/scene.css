@@ -1,4 +1,4 @@
-/* Local terrain workspace. The 3D scene and its inspector use the ski map's
+/* Mountain workspace. The 3D scene and its inspector use the ski map's
    palette and layout; the comparison/ranking canvases remain independent. */
 body[data-mode=scene] {
   --panel: clamp(320px, 24vw, 370px);
@@ -11,12 +11,25 @@ body[data-mode=scene] {
 }
 #scene canvas:not(.overlay-canvas) { outline-offset: -3px; touch-action: none; cursor: grab; }
 #scene canvas:not(.overlay-canvas):active {cursor: grabbing}
-#scene .plot-switches, #scene .scene-tools {
-  position:absolute; left:18px; top:18px; background:#11231ff2;
+body[data-mode=scene] #localAddress{display:none}
+body[data-mode=scene] #locationName{display:block}
+#scene .scene-toolbar {
+  position:absolute;top:18px;left:18px;display:flex;gap:10px;z-index:2;
+  max-width:calc(100% - 101px);flex-wrap:wrap;
+}
+#scene .plot-switches,#scenePeaks,#scene .scene-tools,#routeFocus {
+  background:#11231ff2;
   box-shadow: 0 2px 10px #0d241926; border:1px solid #ffffff3d;
   border-radius: 9px; padding: 4px; z-index: 2;
   display: flex; gap: 2px; backdrop-filter: blur(10px);
 }
+#scenePeaks button{
+  height:34px;min-width:36px;padding:0 8px;background:none;border:0;
+  color:#e0ede6;border-radius:6px;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;
+}
+#scenePeaks button:first-child{padding:0 13px}
+#scenePeaks button:hover{background:#ffffff14}
+#scenePeaks button.on{background:#b6eac8;color:#0d2a23}
 #scene .plot-control {
   position:static; gap:7px; border:0; font-size:13px; height:34px; display:flex;
   padding:0 11px; border-radius:6px; color:#d6e7df; background:none;
@@ -25,7 +38,7 @@ body[data-mode=scene] {
 #scene .plot-control:has(input:checked){background:#345744;color:#e2ffeb}
 #scene .plot-control:has(:focus-visible){outline:2px solid white}
 #scene .plot-control input{position:absolute;pointer-events:none;opacity:0;width:0;height:0}
-#scene .scene-tools {right:18px; left:auto; flex-direction:column;gap:1px}
+#scene .scene-tools {position:absolute;top:18px;right:18px;flex-direction:column;gap:1px}
 .scene-tools button{
   display:grid; place-items:center; color:#eff7f2; border-radius:5px;
   background:none; border:0; width:34px; height:34px; cursor:pointer;
@@ -37,6 +50,36 @@ body[data-mode=scene] {
 body[data-mode=scene].scene-wide .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;height:calc(100dvh - var(--head))}
 .panel {background:#13211e; border-color:var(--rule); color:#e7f1eb}
 .panel .psec {padding:18px 20px; border-color:var(--rule)}
+.panel .scene-search{position:relative;z-index:3;padding-bottom:0;border:0}
+.scene-search-box {
+  display:flex;align-items:center;gap:10px;border:1px solid #ffffff2b;
+  background:#0b1815;color:#acbfb5;padding:0 12px;border-radius:8px;height:42px;
+}
+.scene-search-box:focus-within{border-color:#9bceaa}
+#sceneQuery {min-width:0;width:100%;height:100%;border:none;outline:none;background:none;font-size:14px;color:#f3fcf5;color-scheme:dark}
+#sceneQuery::placeholder{color:#a6bbb2}
+#sceneResults {
+  position:absolute;top:calc(100% + 5px);left:20px;right:20px;max-height:340px;overflow:auto;
+  background:#192f28;box-shadow:0 12px 28px #030b09a1;border-radius:8px;border:1px solid #ffffff2b;padding:4px;
+}
+#sceneResults button {
+  width:100%;display:flex;align-items:center;gap:9px;padding:10px 7px;
+  text-align:left;background:none;border:0;border-radius:5px;font-size:14px;
+}
+#sceneResults button:hover,#sceneResults button[aria-selected=true]{background:#315347}
+#sceneResults button>i{display:grid;place-items:center;background:#e6f3ed;color:#a22b20;width:23px;height:23px;border-radius:5px;flex-shrink:0}
+#sceneResults small{margin-left:auto;font-size:11px;color:#bbd2c7;white-space:nowrap}
+#sceneResults p{padding:12px;font-size:13.5px;color:#d2e5dc}
+#routeFocus {
+  position:absolute;bottom:45px;left:18px;align-items:center;gap:6px;max-width:calc(100% - 316px);padding:8px;
+}
+.focus-copy{display:flex;flex-direction:column;gap:2px;min-width:0;padding:2px 11px 2px 6px}
+.focus-copy strong{font-size:16px;font-weight:500;line-height:1.23;color:#f9fffa;letter-spacing:-.01em;overflow-wrap:anywhere}
+.focus-copy span{color:#b7cec1;font-size:12px;line-height:1.4}
+#routeFocus button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:32px;height:34px;background:none;border:0;border-radius:6px;color:#e7f6ef;white-space:nowrap;font-size:13px}
+#routeFocus #focusMap{padding:0 10px;background:#355946;color:#defde8}
+#routeFocus #focusMap:hover{background:#456c56}
+#routeFocus #clearFocus:hover{background:#fff2}
 .panel-heading {display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .psec h3 {font-size:12px;font-weight:600;letter-spacing:.085em;margin-bottom:12px;color:#adbfba}
 .panel-heading h3{margin-bottom:0}
@@ -80,9 +123,16 @@ body[data-mode=scene].scene-wide .layout{grid-template-columns:minmax(0,1fr);gri
   box-shadow:0 2px 8px #0002;
 }
 #placeLabels button:hover {color:#ddffe6;background:#285b42}
+#placeLabels button.summit{display:flex;align-items:center;gap:3px;font-weight:600;background:#f5fbf8;color:#16332d;border-color:#15332bad;font-size:13.5px;box-shadow:0 2px 8px #0c1a2140}
+#placeLabels button.summit:hover{background:#d2f4dd}
+#placeLabels button.base{background:#264b3df5}
 #placeLabels button:before,#placeLabels button:after{content:"";position:absolute;left:50%;top:100%;background:#f7fdf8e6}
 #placeLabels button:before{width:1px;height:20px}
 #placeLabels button:after{width:6px;height:6px;border-radius:50%;margin-left:-3px;margin-top:18px;box-shadow:0 1px 4px #0e231d99}
+#placeLabels.compact button.summit{justify-content:center;font-size:12px;transform:translate(-50%,calc(-100% - 9px));padding:2px;width:26px;height:22px}
+#placeLabels.compact button.summit :is(svg,span){display:none}
+#placeLabels.compact button.summit:before{height:9px;left:calc(50% + var(--stem,0px))}
+#placeLabels.compact button.summit:after{margin-top:7px;left:calc(50% + var(--stem,0px))}
 body[data-mode=scene] .attrib{left:14px;bottom:10px;max-width:calc(100% - 28px);font-size:11.5px}
 body[data-mode=scene] .attrib button {padding:2px}
 .tree-card,.overlay-legend {
@@ -90,9 +140,23 @@ body[data-mode=scene] .attrib button {padding:2px}
   border:1px solid #ffffff38;border-radius:9px;backdrop-filter:blur(10px);
 }
 .overlay-legend {bottom:45px;right:18px;pointer-events:none;max-width:285px;padding:12px 14px}
+.overlay-legend.left-dock{right:auto;left:18px}
 .overlay-legend .rl{color:#bdcec6;line-height:1.5;font-size:11.5px}
 .overlay-legend .li{color:#dae5df}
 .overlay-legend h4{color:#f0faf4;font-size:14px}
+.scene-key{
+  border-top:1px solid #ffffff30;margin-top:8px;padding-top:9px;
+  display:grid;grid-template-columns:1fr 1fr;gap:6px 15px;color:#e9f1ed;font-size:12px;
+}
+.scene-key span{display:flex;align-items:center;gap:7px}
+.scene-key i{display:block;width:14px;height:4px;border-radius:1px;background:#21c378}
+.scene-key span:nth-child(2) i{background:#469fea}
+.scene-key span:nth-child(3) i{background:#12161a;outline:1px solid #ffffffbf}
+.scene-key span:nth-child(4) i{background:repeating-linear-gradient(to right,#12161a 0 4px,#fff 4px 6px);outline:1px solid #ffffffbf}
+.scene-key span:nth-child(5) i{background:#f05a53}
+.scene-key span:nth-child(6) i{background:repeating-linear-gradient(to right,#f0b365 0 2px,transparent 2px 4px)}
+#stage:has(#routeFocus:not([hidden])) .scene-key{display:none}
+@media(max-height:630px){.scene-key{display:none}}
 .tree-card{left:18px;top:74px;width:min(298px,calc(100% - 80px));padding:16px 17px;max-height:calc(100% - 118px);overflow:auto}
 .tree-card .place-type {
   font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#b0d5c2;margin:0 21px 5px 0
@@ -111,26 +175,44 @@ body[data-mode=scene] .attrib button {padding:2px}
   body[data-mode=scene]{--panel:100%}
   body[data-mode=scene] .layout {grid-template-rows:clamp(360px,58dvh,760px) auto}
   .panel .psec{padding:16px 18px}
-  #cams{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #cams{grid-template-columns:repeat(4,minmax(0,1fr))}
   .overlay-legend{bottom:38px;right:12px}
   .tree-card{left:12px;top:65px}
   #scene .scene-tools {top:12px;right:12px}
-  #scene .plot-switches{top:12px;left:12px}
+  #scene .scene-toolbar{top:12px;left:12px}
+  #routeFocus{bottom:38px;left:12px}
+}
+@media(min-width:901px) and (max-width:1040px), (max-width:710px){
+  #scene .plot-control span{display:none}
+  #scene .plot-control{padding:0 7px}
+  #scene .scene-toolbar{gap:5px}
+  #routeFocus #focusMap span{display:none}
+  #routeFocus #focusMap{padding-inline:8px}
+  #routeFocus{max-width:calc(100% - 279px)}
 }
 @media(max-width:670px){
   #scene .scene-tools {top:10px;right:10px;padding:3px}
   #scene .scene-tools button {width:32px;height:32px}
   #scene .scene-tools button:first-child::after{top:37px}
-  #scene .plot-switches {top:10px;left:10px;padding:3px}
-  #scene .plot-control{height:32px;padding-inline:9px;font-size:12px;gap:5px}
+  #scene .scene-toolbar {top:10px;left:10px;max-width:calc(100% - 70px);gap:6px}
+  #scene .plot-switches,#scenePeaks {padding:3px;gap:1px}
+  #scenePeaks button{min-width:30px;height:32px;padding:0 6px;font-size:13px}
+  #scenePeaks button:first-child{padding:0 9px}
+  #scene .plot-control{height:32px;padding-inline:7px;font-size:12px;gap:5px}
   #scene .plot-control [data-icon] svg{width:15px;height:15px}
   #placeLabels button{font-size:11.5px;line-height:15px;padding:4px 8px}
+  #placeLabels button.summit{font-size:11.5px}
+  #routeFocus{left:10px;bottom:35px;max-width:calc(100% - 20px);padding:5px;gap:3px}
+  .focus-copy{padding:1px 7px 1px 5px}
+  .focus-copy strong{font-size:14px}
+  .focus-copy span{font-size:11px}
   .overlay-legend {bottom:34px;right:10px;max-width:min(70%,240px);padding:7px 10px}
   .overlay-legend h4 {font-size:12px;margin-bottom:1px}
   .overlay-legend .rl{font-size:10.5px}
   .overlay-legend .li{font-size:11px}
   body[data-mode=scene] .attrib {left:10px;bottom:7px;max-width:calc(100% - 20px);font-size:10.5px}
-  #stage:has(.tree-card:not([hidden])) .overlay-legend {display:none}
+  .scene-key{display:none}
+  #stage:has(.tree-card:not([hidden]),#routeFocus:not([hidden])) .overlay-legend {display:none}
   .tree-card {max-height:calc(100% - 96px);left:10px;top:60px}
   .tree-card dl{font-size:12.5px}
   .tree-card dd{font-size:11.5px}
@@ -140,5 +222,18 @@ body[data-mode=scene] .attrib button {padding:2px}
   .psec .tog {min-height:35px}
   .psec .panel-heading .tog{min-height:0}
   .panel .psec{padding:16px}
+  .panel .scene-search{padding-bottom:0}
+  #sceneQuery{font-size:16px}
 }
+@media(max-width:390px){
+  #scenePeaks button{min-width:27px;padding:0 5px}
+  #scenePeaks button:first-child{padding:0 8px;font-size:12.5px}
+  #scene .scene-toolbar{max-width:calc(100% - 62px);gap:4px}
+}
+@media(max-width:355px){
+  #scenePeaks button{min-width:24px;padding:0 4px}
+  #scenePeaks button:first-child{padding:0 6px;font-size:12px}
+  #scene .plot-control{padding:0 5px}
+}
+@media(pointer:coarse){.scene-help{display:none}}
 @media(prefers-reduced-motion:reduce){.psec button{transition:none!important}}

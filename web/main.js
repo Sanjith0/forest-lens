@@ -1,5 +1,5 @@
 import {$,$$,icon,clamp,dist,interp,link,escape as esc} from './common.js';
-import {setupExplorer} from './trails.js?v=6';
+import {setupExplorer} from './trails.js?v=7';
 
 $$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 const read=async path=>{
@@ -14,7 +14,7 @@ const bundle=Promise.all([
 
 let explorer,forest,forestStart,mode='scene';
 const ready=bundle.then(data=>{
-  explorer=setupExplorer(data,()=>change('scene',true));
+  explorer=setupExplorer(data,selection=>change('scene',selection));
   setupSources(data);
   $('#paperLink').href=data.guide.sources.winterMap;
   if(mode==='ski')explorer.show();
@@ -25,7 +25,7 @@ const ready=bundle.then(data=>{
   $('#mapWait button').onclick=()=>location.reload();
 });
 
-async function change(m,plot=false,featureID) {
+async function change(m,selection=null,featureID) {
   if(m!==mode && mode==='ski')explorer?.hide();
   if(m!=='scene') document.body.classList.remove('scene-wide');
   mode=m;
@@ -43,13 +43,13 @@ async function change(m,plot=false,featureID) {
     return;
   }
   try{
-    if(!forestStart)forestStart=Promise.all([import('./app.js?v=6'),bundle]).then(async([app,data])=>{
+    if(!forestStart)forestStart=Promise.all([import('./app.js?v=7'),bundle]).then(async([app,data])=>{
       await app.boot(change,data);forest=app;return app;
     });
     const app=await forestStart;
     if(mode!==m)return;
     app.activate(m);
-    if(plot)app.viewPlot();
+    if(selection)app.viewPlot(selection);
   }catch(e){
     console.error(e);
     $('#loading').classList.remove('done');
@@ -57,13 +57,12 @@ async function change(m,plot=false,featureID) {
   }
 }
 $$('.mode').forEach(b=>b.onclick=()=>change(b.dataset.mode));
-// Start in the reconstructed local scene; an explicit #ski still opens
-// the resort directory without downloading the local meshes and textures.
+// A direct #ski visit still opens the directory without downloading 3D assets.
 change(location.hash==='#ski'?'ski':'scene');
 document.addEventListener('click',e=>{
   const action=e.target.closest('button');if(!action)return;
   const d=action.dataset;
-  if(d.plot!=null)change('scene',true);
+  if(d.plot!=null)change('scene',d.plot||'peak9');
   if(d.reference!=null)openPaper();
   if(d.sources!=null)$('#dataNotes').showModal();
   if(d.close!=null)action.closest('dialog').close();
@@ -168,7 +167,10 @@ function setupSources(data) {
     <p>The 3D view combines ${link('https://gis.summitcountyco.gov/arcgis/rest/services/GIS_Base_Data/Building_Footprints_2026/FeatureServer/0','Summit County Government’s 2026 building footprints')} and ${link('https://services6.arcgis.com/dmNYNuTJZDtkcRJq/arcgis/rest/services/Address_Points/FeatureServer/0','address points')} with ${link('https://planetarycomputer.microsoft.com/dataset/3dep-lidar-copc','2016 USGS 3DEP returns')}. Multiple outlines can belong to one complex. The 96th percentile of first-return heights above ground estimates each roof height. Slopes, setbacks and terraces are fitted, not construction drawings.</p>
     <p>Roof colors come from height-adjusted ${link('https://planetarycomputer.microsoft.com/dataset/naip','2023 NAIP aerial imagery')}. Wall colors, trim, glazing, balconies and rooftop equipment are inferred from exterior references including the ${link('https://www.thevillageatbreckenridge.org/buildings/','Village directory')}, ${link('https://www.thevillageatbreckenridge.org/gallery/','Village gallery')}, ${link('https://ptbreck.com/subdivision/main-street-station-condos/','Main Street Station')}, ${link('https://www.marriott.com/en-us/hotels/qkbvi-marriotts-mountain-valley-lodge-at-breckenridge/photos/','Mountain Valley Lodge')} and ${link('https://beaverrun.com/photo-gallery/','Beaver Run')}. They are not measured paint colors or street photography.</p>
     <p>The ${link('https://liftblog.com/quicksilver-super6-breckenridge-co/','Quicksilver terminal')} and lift equipment use mapped paths, aerial photos and LiDAR. Chairs, cables, water, plaza furniture, parking and seasonal snow are illustrative, not live. The 3D fusion cleans displaced roof pixels from visible ground. Swipe compare uses the original rasters.</p>
-    <p>Beyond the 700 m plot, the surrounding town uses simplified county outlines and inferred heights. Background trees follow aerial vegetation patterns. Neither is selectable or included in the inventory. Choose Overview or Top-down to see the exact plot boundary.</p>
+    <h3>From the Village to the summits</h3>
+    <p>All five peaks share one 3D surface. Outside the 700 × 700 m LiDAR survey, it uses the ${link('https://planetarycomputer.microsoft.com/api/stac/v1/collections/3dep-seamless','3DEP elevation model')}. The mesh spacing is about 20 m across the runs and coarser on distant ridges. Routes follow the terrain, not the height of the cable. Only mapped lines and area boundaries are shown.</p>
+    <p>The wider mountains use 2023 NAIP imagery in the snow-free seasons and a six-pass Sentinel-2 composite in winter. The four detailed seasonal fusions, single passes, LiDAR and forest measurements cover the Peak 9 survey only. Outside it, town buildings have simplified shapes and the forest is inferred from aerial vegetation and snow patterns. These trees and buildings are not in the inventory.</p>
+    <p>Lift models follow mapped alignments from base to summit where available. Cable heights, towers, chairs and stations are illustrations, not engineering surveys. Station layouts use reference views of the ${link('https://liftblog.com/peak-8-superconnect-breckenridge-co/','Peak 8 SuperConnect')} and ${link('https://liftblog.com/breckconnect-gondola-breckenridge-co/','BreckConnect Gondola')}.</p>
     <p>Summit County Government, Colorado provides these GIS products for information only, as is, without warranties. Use at your own risk. See the ${link('https://summitcountyco.gov/services/information_systems_gis/gis/open_data.php','full county disclaimer')}.</p>
     <h3>Map data &amp; attribution</h3>
     <p>Data from ${link('https://www.openskidata.org/','OpenSkiData')} / ${link('https://openskimap.org','OpenSkiMap.org')}, ${link('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors')} (ODbL), ${link('https://skimap.org','Skimap.org')}, ${link('https://whosonfirst.org/docs/licenses/',"Who's On First")}, ${link('https://mapterhorn.com/attribution','© Mapterhorn')}.</p>

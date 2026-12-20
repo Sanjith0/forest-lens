@@ -1,4 +1,8 @@
-# Peak 9 buildings, lifts and site model
+# Breckenridge 3D terrain, ski routes and Peak 9 survey
+
+The scene spans Peaks 6–10, the BreckConnect corridor and the Village. The 700 × 700 m Peak 9 survey is the detailed center of a continuous landscape, not a boundary for trails or lifts. Only the local survey contributes to the building and tree inventories.
+
+## Peak 9 survey
 
 The 700 × 700 m window intersects 213 polygons from [Summit County Government, Colorado — Building Footprints 2026](https://gis.summitcountyco.gov/arcgis/rest/services/GIS_Base_Data/Building_Footprints_2026/FeatureServer/0), retrieved 2026-12-19 Mountain time. These are mapped plan outlines, not construction drawings, architectural parts, measured wall locations or a survey of current conditions.
 
@@ -12,13 +16,34 @@ The local scene contains **208 building features**, comprising 329 roof groups a
 - `facades.py` generates an original 16-row texture atlas in sRGB. Wall palettes, glazing, trim, awnings and balcony patterns use [exterior photo references](REFERENCES.md) where available and regional material families elsewhere. They are estimates, not photogrammetry. The winter shader adds roof snow independently of the wall finish. No reference photographs are packaged as wall textures.
 - The 0.5 m canopy model produced 3,978 candidate crowns. A 1.15 m buffer around modeled roofs and the two separate lift outlines, plus two pool masks, rejects 469 detections; 3,509 remain at the default 3 m minimum. `trees.json` retains the candidates and `blocks.json` stores excluded IDs. A related 0.5 m building mask in `cover.bin` filters plant-density voxels and refines displayed point classes, without rewriting the raw returns.
 
-## Lift and landscape detail
+## Ski routes and lift models
 
-The seven local lift features are Quicksilver SuperChair, Camelback Platter and five learning carpets. [Mapped lift paths](../raw/README.md) are clipped to the plot. The lower terminal, support towers, cable clearances and attendant booth use aerial and LiDAR evidence, with [Quicksilver photographs](https://liftblog.com/quicksilver-super6-breckenridge-co/) and [views of the base](https://mtntownmagazine.com/peak-9-breckenridge-apres-ski-trail/) for appearance. Chairs, handles, rollers, covers and cables are illustrative; the models do not report operating status.
+`geo/routes.py` joins the saved [Breckenridge directory](https://www.breckenridge.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx) to the [mapped paths and areas](../raw/README.md) from [OpenSkiData](https://www.openskidata.org/). The directory supplies names, peak groups, ratings and lift types. The scene uses the same `web/resort/routes.json` as the ski map. It has **229 mapped entries**:
+
+- 191 of 199 trails and parks: 171 with lines and 20 with only an area outline. Beyond Bowl has both a line and an outline and counts once.
+- 34 of 35 lifts: 19 chairlifts, one gondola, three platters, one T-bar and 10 learning conveyors. The two connected sections of Peak 8 SuperConnect form one lift. Camelback Carpet has no matched path; it is distinct from the mapped Camelback Platter.
+- Four named supplemental hikes. These are not ski runs. Eight trails or parks, Camelback Carpet and 27 gates remain directory entries without drawn geometry.
+
+`web/mountain.js` samples each path against the same terrain used for rendering. `web/network.js` projects those samples, tests terrain occlusion and keeps disconnected branches separate. Polygons are not converted to invented centerlines. The `extra` flag identifies entries with geometry selected spatially outside the source's automatic resort grouping. Neither a name match nor a visible corridor establishes access, patrol coverage, connectivity or safety. This is historical context, not navigation or a live status feed. Consult the [official trail map](https://www.breckenridge.com/the-mountain/about-the-mountain/trail-map.aspx), current resort guidance and posted signs.
+
+`web/lifts.js` models all 34 mapped facilities, including the full Quicksilver SuperChair line beyond the survey. It preserves mapped bends and intermediate sections, including the [BreckConnect Gondola](https://liftblog.com/breckconnect-gondola-breckenridge-co/) and [Peak 8 SuperConnect](https://liftblog.com/peak-8-superconnect-breckenridge-co/). The Quicksilver lower terminal, support towers, cable clearances and attendant booth use aerial and LiDAR evidence, with [Quicksilver photographs](https://liftblog.com/quicksilver-super6-breckenridge-co/) and [views of the base](https://mtntownmagazine.com/peak-9-breckenridge-apres-ski-trail/) for appearance. Elsewhere, tower spacing, cable heights and sag are estimated from the mapped alignment and terrain. Station shells, chairs, gondola cabins, handles, rollers and covers are illustrative, not an engineering survey. At wide zoom the renderer omits distant small carriers, not the lift line. Village Carpets A and B show low covers outside winter; this does not imply an operating schedule.
 
 The parking rows, plaza paving, pools and Maggie Pond shoreline follow the aerial image. Vehicles, benches, lighting, winter ice and snow are representative, not independent observations or occupancy estimates. Use a seasonal fusion and enable draped terrain for these details.
 
-Outside the plot, `horizon.py` stitches the local boundary to [3DEP terrain](https://planetarycomputer.microsoft.com/api/stac/v1/collections/3dep-seamless) and uses NAIP and [Sentinel-2](https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a) for distant color. `neighbors.py` clips a larger county extract to the surrounding band, infers building heights and pitches, and distributes illustrative conifers over vegetated aerial pixels. This background is excluded from picking, measurements and inventory; it fades out for Overview and Top-down.
+## Continuous terrain and seasonal imagery
+
+The local 351 × 351 terrain grid has 2 m spacing and comes from the LiDAR ground model. `geo/structures/range.py` and `web/horizon.js` connect every boundary vertex to rings of [USGS 3DEP seamless elevation data](https://planetarycomputer.microsoft.com/api/stac/v1/collections/3dep-seamless). The survey and outer terrain share one coordinate frame. Beyond the town, mesh spacing is about 19–20 m over the runs and increases toward the edges of the 16.38 km mosaic. The source DEM has 10 m ground sampling; resampling it onto the 4 m atlas grid does not add survey detail.
+
+The browser uses the local `groundAt` inside the plot and interpolates the rendered triangles outside it. `heightAt(x,z)` returns metres above the 2922 m datum before vertical exaggeration. Routes, lift bases and the illustrative forest use this common surface, not the route file's source elevations as cable heights. With draped terrain enabled the mountain remains visible in wide and top-down views. Only the far mosaic perimeter blends into the sky.
+
+- Summer uses [2023 USDA NAIP](https://planetarycomputer.microsoft.com/dataset/naip), with a 1 m town crop blended into the 4 m regional mosaic. The outer terrain uses this snow-free image in spring and fall, too. The local survey retains its four seasonal fusions.
+- Winter combines NAIP detail with the cloud- and shadow-screened median of six [Copernicus Sentinel-2 L2A](https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a) scenes: February 10, 2023; February 5 and December 6, 2024; February 19, 2025; January 15 and February 4, 2026. The renderer adds relief lighting and distance shading. This composite is not a measurement of current snow cover or depth.
+
+## Surrounding buildings and forest
+
+`neighbors.py` uses [Summit County footprints, geometry and OBJECTID only](https://gis.summitcountyco.gov/arcgis/rest/services/GIS_Base_Data/Building_Footprints_2026/FeatureServer/0/query?geometry=409104%2C4369236%2C410704%2C4370836&geometryType=esriGeometryEnvelope&inSR=32613&outFields=OBJECTID&outSR=32613&f=geojson). It clips out the survey and models the square band from 350 to 800 m along the local axes. Heights, building wings and roof pitch are inferred, with roof color sampled from NAIP. Near-infrared and visible imagery guide the placement of representative conifers. These surroundings are not selectable survey objects.
+
+`alpine.py` extends the forest beyond town. It uses red, green, blue and near-infrared values and neighborhood support from NAIP, winter brightness from Sentinel-2 and 3DEP elevation to find likely forest patches. It thins candidates near timberline, excludes mapped line corridors and lift endpoints, and checks overlap with the surrounding roofs and trees. It does not assume an entire bowl or glade polygon is treeless. A fixed random seed determines placement and illustrative heights. `web/alpine.js` grounds the stands on the mesh and reduces detail with distance. Neither forest layer adds detections to the 3,509 local crowns or changes plant-density measurements.
 
 ## Geometry and attributes
 
@@ -42,12 +67,12 @@ The `resort` association for the lower QuickSilver terminal (15616) uses the [of
 
 ## Rebuilding the scene
 
-All client assets are checked into `web/data/site/`. To serve the site, follow the [root README](../../README.md); no Python or upstream data downloads are needed for viewing. To regenerate the site model, run the following from the repository root, retaining the checked-in forest and imagery products under `web/data/`.
+To view the site, follow the [root README](../../README.md). The static viewer uses the packaged assets under `web/data/` and `web/resort/`; no Python or new source-data downloads are required. For regeneration, run the following from the repository root. Retain the checked-in `geo/structures/footprints.geojson`, `geo/raw/*.geojson`, `geo/official/breckenridge.json`, `web/resort/projection.json`, `web/data/trees.json`, `web/data/terrain.bin` and four `web/data/tex/fused_*.jpg` images.
 
-The local cache under `data/` is intentionally ignored. Use Python 3 with NumPy, SciPy, Pillow, OpenCV, Shapely 2.1+, Matplotlib, scikit-image, PyProj, Rasterio, laspy with COPC/LAZ support, pystac-client and planetary-computer. The input download steps and surrounding county query require network access, and `neighbors.py` uses curl.
+The intermediate `data/` cache is intentionally ignored. Use Python 3 with NumPy, SciPy, Pillow and OpenCV with WebP support, Shapely 2.1+, Matplotlib and pyproj. Rebuilding the upstream caches also requires scikit-image, Rasterio, laspy with COPC/LAZ and HTTP support, pystac-client and planetary-computer. Cache downloads and the live county query require network access. `neighbors.py` uses curl even when the imagery is cached.
 
 ~~~sh
-# Only if the local processing cache is missing:
+# Only for missing source caches. The Sentinel-2 index precedes the atlas.
 mkdir -p data/img
 python lidar.py
 python lidar_proc.py
@@ -55,17 +80,27 @@ python imagery.py naip
 python imagery.py s2
 python geo/terrain.py
 
-# Use the checked-in footprints.geojson, trees.json, terrain.bin and four
-# fused_*.jpg textures. The first two commands rebuild the core model.
+# Rebuild the directory, local geometry and wall textures.
+python geo/routes.py
 python geo/structures/rebuild.py
 python geo/structures/facades.py
-python geo/structures/horizon.py
+
+# Build terrain and town imagery before the perimeter, then the forest.
+python geo/structures/range.py
 python geo/structures/neighbors.py
+python geo/structures/alpine.py
 ~~~
 
 `rebuild.py` needs `data/points_raw.npy`, `dtm1m.npy`, `hag.npy` and `img/naip_20230831.npy`. Its local coordinates run east and south from the northwest corner. For the viewer, local X is easting minus 409904, Z is 4370036 minus northing, and Y is elevation minus 2922 m. Roof vertices in `roofs.bin` are little-endian unsigned 16-bit triples from the northwest corner (scales 90, 400, 90); each part’s `n` is a vertex count, not a triangle count. Wall loops in `blocks.json` use centimetres relative to the scene center and vertical datum.
 
-`horizon.py` reads the three terrain and imagery arrays in `data/atlas/` and caches a 1 m town mosaic. Run `neighbors.py` last: it needs this mosaic, `blocks.json` and the local terrain grid. Upstream catalogues and the live county service can change; a fresh download is not guaranteed to be byte-identical. The stored assets pin the displayed version.
+The resort assets have the following dependency order:
+
+1. `geo/terrain.py` reads `data/s2.json` when building the winter composite. It prepares `data/atlas/dem.npy`, `naip.npy` and `snow.npy`. If all three already exist, the atlas download step is unnecessary. `geo/routes.py` rebuilds `web/resort/routes.json` from the saved directory and GeoJSON without network access.
+2. `range.py` reads those three arrays, imports the relief code from `geo/render_atlas.py` and downloads `data/atlas/town_1m.npy` if absent. It writes `web/data/site/ranges.bin` and the two `distance-*.webp` textures. The original `python geo/structures/horizon.py` command is an equivalent compatibility entry point; run one or the other, not both.
+3. `neighbors.py` needs the cached DEM and town mosaic, `web/data/terrain.bin` and the rebuilt `web/data/site/blocks.json`. It writes `web/data/site/outskirts.bin`.
+4. Run `alpine.py` last. It reads the three atlas arrays, `web/resort/routes.json` and `web/data/site/outskirts.bin`, and writes `web/data/site/alpine.bin` without a network request. Rerun it after changing the route geometry or surrounding buildings and trees.
+
+Upstream catalogues and the live county service can change. A fresh download is not guaranteed to be byte-identical; the stored assets pin the displayed version.
 
 ## Checking registration
 
@@ -81,6 +116,8 @@ Sum candidate scores over 124 fully contained polygons above 100 m², on a 0.2 m
 These are registration estimates, not absolute error bounds. LiDAR may include trees, while roof parallax, eaves, shadow, adjoining walls, canopy, historical changes and seasonal structures can bias an individual match. Do not apply all local best fits blindly or treat them as independent accuracy measurements. The county layer does not resolve cladding, floors, current chair positions, internal roof facets or every minor lift component.
 
 ## Attribution and conditions
+
+Route data: [OpenSkiData](https://www.openskidata.org/) / [OpenSkiMap.org](https://openskimap.org), [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Skimap.org](https://skimap.org), [Who's On First](https://whosonfirst.org/docs/licenses/) and [© Mapterhorn](https://mapterhorn.com/attribution). See the [ski data notes](../raw/README.md) for source layers and limitations. Share the derived route database and the route-cleared stand file `alpine.bin` under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). This does not relicense the underlying imagery or county data.
 
 Credit **Summit County Government, Colorado — Building Footprints 2026 and Address Points**. The [county open-data policy](https://summitcountyco.gov/services/information_systems_gis/gis/open_data.php) links [Resolution 2017-03, sections 1–3 and Exhibit A](https://summitcountyco.gov/Documents/Services/Information%20Systems%20and%20GIS/GIS/Open%20Data/2017-03%20GIS%20Data%20and%20DATA%20License%20Fee%20Schedule%20%20%281%29.pdf?t=202405230930540), which authorizes website distribution subject to the disclaimer and separately lists fees for county aerial imagery and map products. No county aerial imagery or purchased map product is used here. The [open-data portal](https://data-summitcountyco.opendata.arcgis.com/) describes no use restrictions for its catalogue. Address Points is in that catalogue; the public [footprint service metadata](https://gis.summitcountyco.gov/arcgis/rest/services/GIS_Base_Data/Building_Footprints_2026/FeatureServer/info/iteminfo) does not specify a distinct license, and the footprint layer is not separately listed in the portal feed. Do not represent the outlines as CC0, federal public domain or covered by the separate ski-route dataset license.
 

@@ -101,7 +101,12 @@ export function buildOutskirts(input){
               color=mix(color,snow*(.95+.08*detail),ice*.86);
             }
           #endif
-          float haze=1.-exp(-max(0.,d-175.)*(.000065+.000105*edge));
+          // Village views retain the local depth cue. At mountain scales use
+          // the *same* atmosphere as the surrounding terrain and alpine trees:
+          // a distance-scaled local fog otherwise exposes the survey rectangle.
+          float townHaze=1.-exp(-max(0.,d-175.)*(.000065+.000105*edge));
+          float rangeHaze=.027*(1.-exp(-max(0.,d-150.)*.00042));
+          float haze=mix(townHaze,rangeHaze,smoothstep(565.,1250.,d));
           color=mix(color,mix(vec3(.23,.375,.485),vec3(.415,.53,.63),ice),haze);
           gl_FragColor=vec4(color,alpha);
           #include <colorspace_fragment>
@@ -148,20 +153,25 @@ export function buildOutskirts(input){
   buildings.name='Context · inferred building envelopes';
   attach(buildings);
 
-  // One three-tier six-sided spruce template for the entire visual perimeter.
-  const spruce=geometry(54);
-  let k=0;
-  for(const [radius,base,tip] of [[1,-.10,.57],[.89,.175,.755],[.67,.40,1]]){
-    for(let i=0;i<6;i++){
-      const a=Math.PI*i/3+base,b=Math.PI*(i+1)/3+base;
-      const light=.86+.17*Math.cos((a+b)/2-.85);
-      for(const [angle,rad,h] of [[a,radius,base],[b,radius,base],[0,0,tip]]){
-        spruce.attributes.position.setXYZ(k,Math.cos(angle)*rad,h,Math.sin(angle)*rad);
-        const f=light*(rad ? .83 : 1.19);
-        spruce.attributes.tone.array.set([77*f,104*f,68*f,rad?4:54],k++*4);
+  // The same positions, sizes and tints at both levels of detail.
+  function spruceShape(tiers,sides){
+    const spruce=geometry(tiers.length*sides*3);
+    let k=0;
+    for(const [radius,base,tip] of tiers){
+      for(let i=0;i<sides;i++){
+        const a=2*Math.PI*i/sides+base,b=2*Math.PI*(i+1)/sides+base;
+        const light=.86+.17*Math.cos((a+b)/2-.85);
+        for(const [angle,rad,h] of [[a,radius,base],[b,radius,base],[0,0,tip]]){
+          spruce.attributes.position.setXYZ(k,Math.cos(angle)*rad,h,Math.sin(angle)*rad);
+          const f=light*(rad ? .83 : 1.19);
+          spruce.attributes.tone.array.set([77*f,104*f,68*f,rad?4:54],k++*4);
+        }
       }
     }
+    return spruce;
   }
+  const spruce=spruceShape([[1,-.10,.57],[.89,.175,.755],[.67,.40,1]],6);
+  const silhouette=spruceShape([[1.12,-.10,1]],4);
   const forest=new THREE.InstancedMesh(spruce,material(true),trees);
   const matrix=new THREE.Matrix4(),tint=new THREE.Color();
   for(let i=0;i<trees;i++){
@@ -173,5 +183,8 @@ export function buildOutskirts(input){
   }
   forest.name='Context · illustrative conifers';
   attach(forest);
-  return {group,buildings,trees:forest,updateSeason(season){ice.value=season==='winter'?1:0;}};
+  return {group,buildings,trees:forest,
+    setDistant(distant){forest.geometry=distant?silhouette:spruce;},
+    updateSeason(season){ice.value=season==='winter'?1:0;}
+  };
 }

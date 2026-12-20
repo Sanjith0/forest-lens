@@ -1,12 +1,15 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import {clipToPlot, color, escape as esc, icon, reduced} from './common.js';
+import {clipToPlot, color, escape as esc, icon, reduced, level, gradeIcon, grades, seats, lengthText} from './common.js';
 import {loadStructures,buildStructures} from './structures.js?v=6';
-import {buildLifts} from './lifts.js?v=6';
+import {buildLifts} from './lifts.js?v=7';
 import {buildParking} from './parking.js?v=6';
 import {buildPond} from './pond.js?v=6';
 import {buildPlaza} from './plaza.js?v=6';
-import {loadHorizon,buildHorizon} from './horizon.js?v=6';
+import {loadHorizon,buildHorizon} from './horizon.js?v=range2';
+import {loadAlpine,buildAlpine} from './alpine.js?v=7';
+import {buildMountain,behindTerrain} from './mountain.js?v=7';
+import {buildNetwork} from './network.js?v=7';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -17,9 +20,10 @@ const CLASS = [
   { n: 'Ground', c: '#e07b3c' }, { n: 'Low vegetation 0.3–2 m', c: '#2f6fe0' }, { n: 'Medium vegetation 2–5 m', c: '#5aa6f2' },
   { n: 'High vegetation >5 m', c: '#cfe6ff' }, { n: 'Building · LiDAR + outlines', c: '#d9534a' }, { n: 'Noise', c: '#8a8a8a' }];
 
-const state = { surface: 'fused_summer', exag: 1, minH: 3, ptMode: 0, season: 'summer', mode: 'loading', view:'village' };
+const state = {surface:'fused_winter', exag:1, minH:3, ptMode:0, season:'winter', mode:'loading',
+  view:'peak9', selection:[], manual:false};
 let META, TREES, IMG, terrainH, navigate, localRoutes=[], dirty=true;
-let structures, lifts, parking, pond, plaza, horizon, candidates;
+let structures, lifts, parking, pond, plaza, horizon, alpine, mountain, network, candidates;
 const invalidate=()=>{dirty=true;};
 const progress = (p, t) => { $('#loadBar').style.width = (p * 100) + '%'; if (t) $('#loadTxt').textContent = t; };
 
@@ -81,15 +85,16 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.NoToneMapping;
 renderer.shadowMap.autoUpdate=false;
 const shadowChanged=()=>{renderer.shadowMap.needsUpdate=true;invalidate();};
-renderer.domElement.setAttribute('aria-label','3D model of Peak 9. Drag to orbit, scroll to zoom, or select a building, lift or tree.');
+renderer.domElement.setAttribute('aria-label','Breckenridge Peaks 6 to 10 in 3D. Drag to orbit, right-drag to pan, scroll to zoom, or select a run, lift, building or tree.');
 host.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(42, 1, .48, 16000);
+const camera = new THREE.PerspectiveCamera(42, 1, .48, 50000);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = !reduced.matches; controls.dampingFactor=.115;
-controls.maxPolarAngle = Math.PI * .488; controls.minDistance = 9; controls.maxDistance = 2500;
+controls.maxPolarAngle = Math.PI * .488; controls.minDistance = 9; controls.maxDistance = 14500;
+controls.screenSpacePanning=false;
 controls.addEventListener('change',invalidate);
-controls.addEventListener('start',()=>{camAnim=null;});
+controls.addEventListener('start',()=>{camAnim=null;state.manual=true;});
 const hemi = new THREE.HemisphereLight(0xf5f8ff, 0xd6c0a9, 2.1); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff7ea, 1.6); sun.castShadow = true;
 const shadowSize= Math.min(renderer.capabilities.maxTextureSize, matchMedia('(pointer:coarse)').matches ? 2048 : 4096);
@@ -103,7 +108,11 @@ const world = new THREE.Group(); scene.add(world);
 function resize() {
   const r = host.getBoundingClientRect();
   if(!r.width || !r.height)return;
+  const changed=Math.abs(r.width/r.height-camera.aspect)>.001;
   renderer.setSize(r.width, r.height); camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+  // Narrow portrait screens need more room to frame the same geography.
+  controls.maxDistance=Math.min(34500,Math.max(14500,12500/camera.aspect));
+  if(changed&&state.started&&state.mode==='scene'&&!state.manual&&state.view)resetCamera(true);
   localAttribution();
   invalidate();
 }
@@ -129,22 +138,7 @@ function buildTerrain() {
   g.computeVertexNormals();
   terrainMat = new THREE.MeshLambertMaterial();
   terrain = new THREE.Mesh(g, terrainMat); terrain.receiveShadow = true; world.add(terrain);
-  // skirt
-  const skirtMat = new THREE.MeshStandardMaterial({ color: 0x1b201d, roughness: 1, side: THREE.DoubleSide });
-  const step = S / (N - 1);
-  const edge = (fn) => { const pos = []; for (let k = 0; k < N; k++) pos.push(fn(k)); return pos; };
-  const sides = [edge(k => [k, 0]), edge(k => [N - 1, k]), edge(k => [N - 1 - k, N - 1]), edge(k => [0, N - 1 - k])];
-  for (const side of sides) {
-    const verts = [];
-    for (let k = 0; k < side.length - 1; k++) {
-      const [c0, r0] = side[k], [c1, r1] = side[k + 1];
-      const x0 = -S / 2 + c0 * step, z0 = -S / 2 + r0 * step, x1 = -S / 2 + c1 * step, z1 = -S / 2 + r1 * step;
-      const y0 = terrainH[r0 * N + c0], y1 = terrainH[r1 * N + c1], b = -12;
-      verts.push(x0, y0, z0, x1, y1, z1, x1, b, z1, x0, y0, z0, x1, b, z1, x0, b, z0);
-    }
-    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3)); sg.computeVertexNormals();
-    terrain.add(new THREE.Mesh(sg, skirtMat));
-  }
+  // The surrounding 3DEP mesh now shares all four boundary rows.
 }
 function groundAt(x, z) { // x,z in scene coords
   const N = META.terrain_n, S = META.size; const fx = (x + S / 2) / S * (N - 1), fz = (z + S / 2) / S * (N - 1);
@@ -153,9 +147,8 @@ function groundAt(x, z) { // x,z in scene coords
   return (h(r, c) * (1 - u) + h(r, c + 1) * u) * (1 - v) + (h(r + 1, c) * (1 - u) + h(r + 1, c + 1) * u) * v;
 }
 
-// Draw the same EPSG:32613 samples in the perspective camera and in the
-// orthographic swipe comparison. Projecting after clipping preserves the
-// plot edge and keeps the tracks aligned through every height exaggeration.
+// Only the orthographic swipe comparison has the 700 m raster footprint.
+// The perspective overlay uses complete, unclipped features in network.js.
 function paintSki(g,w,h,project,dpr) {
   g.save();g.scale(dpr,dpr);g.lineJoin='round';g.lineCap='round';
   const labels=[];
@@ -200,33 +193,17 @@ function paintSki(g,w,h,project,dpr) {
   });
   g.restore();
 }
-function paintSceneRoutes(){
-  const cv=$('#sceneRoutes');
-  if(!$('#lySki').checked){cv.hidden=true;return;}
-  cv.hidden=false;const w=host.clientWidth,h=host.clientHeight,dpr=renderer.getPixelRatio();
-  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
-    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
-  }
-  const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);
-  const [ox,oy]=META.origin_utm,s=META.size,vec=new THREE.Vector3();
-  paintSki(g,w,h,([a,b])=>{
-    const x=a-ox-s/2,z=s/2-(b-oy);
-    vec.set(x,(groundAt(x,z)+.8)*state.exag,z).project(camera);
-    if(vec.z>1||vec.z< -1 || !Number.isFinite(vec.x+vec.y))return null;
-    return [(.5+.5*vec.x)*w,(.5-.5*vec.y)*h];
-  },dpr);
-}
 function localAttribution(){
-  const ski=state.mode==='scene'?$('#lySki').checked:$('#cmpSki').checked;
+  const ski=state.mode==='scene'||$('#cmpSki').checked;
   const width=$('#stage').clientWidth;
   if(width<540){
     $('#localAttribution').textContent=ski
-      ?'Credits · OpenSkiData · © OpenStreetMap'
+      ?'OpenSkiData · © OpenStreetMap (ODbL) · Credits'
       :'Data & sources · USGS · NAIP · Summit County';
     return;
   }
   if(ski&&width<1040){
-    $('#localAttribution').textContent='Map credits · USGS · Summit County · OpenSkiData · © OpenStreetMap';
+    $('#localAttribution').textContent='USGS 3DEP · NAIP · OpenSkiData · © OpenStreetMap (ODbL) · Credits';
     return;
   }
   if(!ski&&(state.mode==='scene'||width<1170)){
@@ -290,7 +267,7 @@ function buildVoxels(vb) {
 }
 
 // ---------------- trees
-let treeCrowns, treeTrunks;
+let treeCrowns, treeTrunks, closeBranches, distantBranches;
 const spruceSnow={value:0};
 function branchTexture(rand){
   // One shared, mipmapped bough. The centre is dense; individual lateral
@@ -334,18 +311,18 @@ function branchTexture(rand){
   t.anisotropy=4;
   return t;
 }
-function coniferGeometry() {
+function coniferGeometry(distant=false) {
   const xyz=[], rgb=[], idx=[], uv=[];
   let seed=271;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-  const radii=[.19,.36,.46,.6,.69,.8,.91,1,.98,.88];
+  const radii=distant?[.65,1]:[.19,.36,.46,.6,.69,.8,.91,1,.98,.88];
   for(const [j,r] of radii.entries()){
-    const n=j<2?6:j<5?7:9,h=1-j*.082;
+    const n=distant?4:j<2?6:j<5?7:9,h=1-j*(distant?.38:.082);
     const tips=Array.from({length:2*n},(_,i)=>{
       const a=Math.PI*(i+.41*rand())/n+j*2.398;
       const outside=!(i%2);
       const radius=r*(outside?.79+.26*rand():.55+.22*rand());
-      const y=h-(j<2?.163:.205)-(outside?.068:0)+rand()*.059;
+      const y=h-(distant?.55:j<2?.163:.205)-(outside?.068:0)+rand()*.059;
       const v=(outside?2.08:1.14)*(.69+.5*rand())*(1.31-.053*j);
       return {p:[Math.cos(a)*radius,y,Math.sin(a)*radius],v};
     });
@@ -365,12 +342,14 @@ function coniferGeometry() {
   g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   g.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));
   g.computeVertexNormals();
-  return {geometry:g,map:branchTexture(rand)};
+  return {geometry:g,map:distant?null:branchTexture(rand)};
 }
 const SEASON_BASE = { winter: [.203,.32,.29], spring:[.28,.395,.24], summer:[.236,.36,.218], fall:[.28,.35,.19] };
 function buildTrees() {
   const n = TREES.length;
   const {geometry:crownG,map}=coniferGeometry();
+  closeBranches=crownG;
+  distantBranches=coniferGeometry(true).geometry;
   const crownM = new THREE.MeshLambertMaterial({map,vertexColors:true,side:THREE.DoubleSide,alphaTest:.38});
   crownM.onBeforeCompile=shader=>{
     shader.uniforms.needleSnow=spruceSnow;
@@ -385,6 +364,20 @@ function buildTrees() {
   const trunkG = new THREE.CylinderGeometry(0.12, 0.2, 1, 5); trunkG.translate(0, 0.5, 0);
   treeTrunks = new THREE.InstancedMesh(trunkG, new THREE.MeshStandardMaterial({ color: 0x4a3626, roughness: 1 }), n);
   world.add(treeCrowns, treeTrunks); layoutTrees(); colorTrees();
+}
+function updateTownDetail(){
+  // Zooming around a different peak shouldn't draw a million subpixel
+  // twigs back in town. Keep every measured crown at its real position.
+  const p=camera.position;
+  const fromTown=Math.hypot(p.x,Math.max(0,p.y/state.exag-60),p.z);
+  const distant=fromTown>(treeCrowns.geometry===closeBranches?2050:1850);
+  const shape=distant?distantBranches:closeBranches;
+  if(treeCrowns.geometry!==shape){
+    treeCrowns.geometry=shape;
+    renderer.shadowMap.needsUpdate=true;
+  }
+  treeTrunks.visible=treeCrowns.visible&&!distant;
+  return distant;
 }
 function layoutTrees() {
   const S = META.size, M = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3();
@@ -446,7 +439,7 @@ async function setSurface(key) {
   const season = s.season || 'summer';
   if(season!==state.season||!state.applied) {
     state.season=season; setSun(season); colorTrees();
-    for(const layer of [structures,lifts,pond,plaza,parking,horizon])layer?.updateSeason(season);
+    for(const layer of [structures,lifts,pond,plaza,parking,horizon,alpine])layer?.updateSeason(season);
   }
   state.applied=key;
   updateContext();
@@ -473,36 +466,45 @@ const VIEWS = {
   pond: {p:[-33,64,60], t:[79,13,-53]},
   lot: {p:[-49,38,-89], t:[-14,16,-168]},
   station: {p:[-90,32,-19], t:[-45,17.7,-22]},
-  quicksilver: {p:[145,252,-245], t:[-120,22,128]},
   forest: {p:[50,138,365], t:[-135,44,217]},
-  overview: {p:[568,747,812], t:[0,-42,0]},
-  top: {p:[0,1025,.1], t:[0,15,0]},
+  overview: {p:[568,747,812], t:[0,15,0]},
 };
-let camAnim = null;
+const SLOPES={quicksilver:'Quicksilver SuperChair',silverthorne:'Silverthorne',gondola:'BreckConnect Gondola'};
+let camAnim=null, lastPeak='peak9', selectedRoute=null;
+const showInk={detail:false,range:true};
+const inkMode=name=>VIEWS[name]&&name!=='overview'?'detail':'range';
 function cameraPose(name){
+  if(!VIEWS[name])return mountain.pose(camera,name,state.selection,state.exag,host.clientWidth,host.clientHeight);
   const v=VIEWS[name], p=new THREE.Vector3(...v.p), t=new THREE.Vector3(...v.t);
   const narrow=Math.max(1,1/camera.aspect);
-  const mult=name==='top'||name==='overview'?Math.min(2.1,narrow):Math.min(1.52,1+.63*(narrow-1));
+  const mult=name==='overview'?Math.min(2.1,narrow):Math.min(1.52,1+.63*(narrow-1));
   if(name==='station'&&narrow>1){
     // Look along the loading tracks in portrait. Pulling straight back from
     // the side view puts the camera inside the conifers beside the lift.
     p.set(-90,34,1);
     t.set(-42,17.7,-24);
   }else p.sub(t).multiplyScalar(mult).add(t);
-  if(name!=='top')p.y*=state.exag;
+  p.y*=state.exag;
   t.y*=state.exag;
   return {p,t};
 }
 function moveCamera(to,immediate=false){
+  $('#legend').classList.toggle('left-dock',!!to.legendLeft);
+  // Cancel any leftover inertial pan before applying an exact new fit.
+  const smooth=controls.enableDamping;
+  controls.enableDamping=false;controls.update();controls.enableDamping=smooth;
+  state.manual=false;
   const from={p:camera.position.clone(),t:controls.target.clone()};
-  const start=performance.now(), ms=immediate||reduced.matches?0:890;
-  const arc=Math.min(140,from.p.distanceTo(to.p)*.29);
+  const travel=from.p.distanceTo(to.p);
+  const start=performance.now(), ms=immediate||reduced.matches?0:Math.min(1320,725+travel*.079);
+  const arc=Math.min(1170,travel*.25);
   const step=now=>{
     const k=ms?THREE.MathUtils.clamp((now-start)/ms,0,1):1;
     const e=k*k*(3-2*k);
     camera.position.lerpVectors(from.p,to.p,e);
     camera.position.y+=4*e*(1-e)*arc;
     controls.target.lerpVectors(from.t,to.t,e);
+    camera.position.y=Math.max(camera.position.y,mountain.heightAt(camera.position.x,camera.position.z)*state.exag+4);
     if(k>=1)camAnim=null;
     invalidate();
   };
@@ -511,18 +513,55 @@ function moveCamera(to,immediate=false){
 }
 function markView(name){
   state.view=name;
-  $$('#cams button').forEach(b=>{
+  if(name==='all'||name?.startsWith('peak'))lastPeak=name;
+  $$('#cams button,#scenePeaks button').forEach(b=>{
     const active=b.dataset.c===name;
     b.classList.toggle('on',active);b.setAttribute('aria-pressed',active);
   });
 }
+function clearSelection(){
+  state.selection=[];selectedRoute=null;
+  $('#routeFocus').hidden=true;
+  if(state.view==='route'||SLOPES[state.view])markView(null);
+  invalidate();
+}
+function focusRoute({ids,title,route},name='route',immediate=false){
+  const features=ids.map(id=>mountain.byId.get(id)?.f).filter(Boolean);
+  if(!features.length)return;
+  const f=features[0];
+  state.selection=features.map(it=>it.id);selectedRoute=route||null;
+  $('#lySki').checked=true;
+  const titleBar=$('#routeFocus');
+  $('strong',titleBar).textContent=title||f.name;
+  const measure=!f.lines.length?'Area outline':f.lines.length===1?lengthText(f.length):f.lines.length+' mapped lines';
+  const type=f.kind==='lift'?seats(f):grades[level(f)]?.name;
+  $('.focus-copy span',titleBar).textContent=features.length===1
+    ? ['Peak '+f.peak,type,measure].filter(Boolean).join(' · ')
+    : features.length+' mapped features · Full lines and outlines';
+  titleBar.hidden=false;
+  markView(name);closeCard();renderLegend();localAttribution();
+  moveCamera(cameraPose(name),immediate);
+}
+function selectFeature(f){
+  const name=Object.keys(SLOPES).find(key=>SLOPES[key]===f.name);
+  focusRoute({ids:[f.id]},name||'route');
+}
 function flyTo(name,immediate=false){
-  if(!VIEWS[name])return;
+  if(SLOPES[name])return focusRoute({ids:[mountain.byName.get(SLOPES[name]).f.id]},name,immediate);
+  if(!VIEWS[name]&&name!=='all'&&name!=='top'&&!/^peak(?:[6-9]|10)$/.test(name))return;
+  clearSelection();
+  // The close building presets start with an unobstructed model. Remember
+  // explicit layer choices separately for inspections and mountain views.
+  $('#lySki').checked=showInk[inkMode(name)];
   markView(name);
-  closeCard();moveCamera(cameraPose(name),immediate);
+  closeCard();renderLegend();moveCamera(cameraPose(name),immediate);
+}
+function resetCamera(immediate=false){
+  if(!state.view)return flyTo(lastPeak,immediate);
+  closeCard();moveCamera(cameraPose(state.view),immediate);
 }
 function zoomBy(factor){
-  camAnim=null;
+  camAnim=null;state.manual=true;
   const d=camera.position.sub(controls.target);
   d.setLength(THREE.MathUtils.clamp(d.length()*factor,controls.minDistance,controls.maxDistance)).add(controls.target);
   controls.update();invalidate();
@@ -537,6 +576,26 @@ function expandScene(expanded){
   resize();
 }
 
+// Preserve terrain-relative altitude while the user pans from town to a
+// summit. Limit only the exploration footprint, never the path geometry.
+const oldTarget=new THREE.Vector3();
+function keepAboveGround(){
+  const p=camera.position,t=controls.target,ex=state.exag;
+  if(state.manual&&(t.x!==oldTarget.x||t.z!==oldTarget.z)){
+    const x=THREE.MathUtils.clamp(t.x,-6900,1800);
+    const z=THREE.MathUtils.clamp(t.z,-4150,4480);
+    const dy=ex*(mountain.heightAt(x,z)-mountain.heightAt(oldTarget.x,oldTarget.z));
+    p.x+=x-t.x;p.z+=z-t.z;p.y+=dy;
+    t.set(x,t.y+dy,z);
+  }
+  oldTarget.copy(t);
+  const floor=mountain.heightAt(p.x,p.z)*ex;
+  if(p.y<floor+3.5){p.y=floor+3.5;camera.lookAt(t);}
+  // Far-range depth precision keeps the village aligned to its footprint.
+  const near=THREE.MathUtils.clamp((p.y-floor)/135,.32,20);
+  if(Math.abs(near-camera.near)>.04){camera.near=near;camera.updateProjectionMatrix();}
+}
+
 // ---------------- picking
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
 let downXY=null;
@@ -544,15 +603,25 @@ renderer.domElement.addEventListener('pointerdown', e => {
   downXY=e.isPrimary&&e.button===0?[e.clientX,e.clientY]:null;
 });
 renderer.domElement.addEventListener('pointercancel',()=>{downXY=null;});
+renderer.domElement.addEventListener('pointermove',e=>{
+  if(e.buttons||e.pointerType!=='mouse')return;
+  const f=network?.pick(e.offsetX,e.offsetY);
+  const el=renderer.domElement;
+  el.style.cursor=f?'pointer':'';
+  el.title=f?f.name+' · Peak '+f.peak:'';
+});
 renderer.domElement.addEventListener('pointerup', e => {
   const start=downXY;downXY=null;
   if (!start||!e.isPrimary||state.mode!=='scene'||Math.hypot(e.clientX-start[0],e.clientY-start[1])>4)return;
+  const f=network.pick(e.offsetX,e.offsetY,e.pointerType==='touch'?11:6);
+  if(f)return selectFeature(f);
   const r = renderer.domElement.getBoundingClientRect(); mouse.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
   ray.setFromCamera(mouse,camera);
   const targets=[treeCrowns,treeTrunks,terrain];
+  if(horizon.group.visible)targets.push(horizon.ground);
   for(const {group} of [structures,lifts,pond,plaza,parking])if(group.visible)targets.push(...group.children);
   const hit=ray.intersectObjects(targets.filter(o=>o.visible),false)[0];
-  if(!hit||hit.object===terrain)return closeCard();
+  if(!hit||hit.object===terrain||hit.object===horizon.ground)return closeCard();
   const obj=hit.object;
   if(obj===treeCrowns||obj===treeTrunks)return showTree(TREES[hit.instanceId]);
   if(obj.userData.facility)return showLift(obj.userData.facility);
@@ -615,7 +684,7 @@ function showBuilding(b){
   world.add(selectedOutline);
 }
 function showLift(item){
-  const f=localRoutes.find(r=>r.feature.name===item.name)?.feature;
+  const f=mountain.entries.find(e=>e.f.name===item.name&&e.f.kind==='lift')?.f;
   showCard(item.kind,item.name,`<p>${esc(item.description)}</p>
     <p class="note">Modeled along the mapped route. Cables, chairs and hardware are illustrative, not live.</p>`,
     f&&{name:'See on ski map',go:()=>navigate('ski',false,f.id)});
@@ -652,13 +721,29 @@ function showTree(t) {
 
 // ---------------- anchored place names
 const markers=[],labelPoint=new THREE.Vector3();
-function makePlaces(){
-  const add=(label,position,layer,go,views=[])=>{
+function makePlaces(data){
+  const add=(label,position,layer,go,views=[],kind='village')=>{
     const button=document.createElement('button');
     button.hidden=true;button.textContent=label;button.onclick=go;
+    button.className=kind;
+    if(kind==='summit'){
+      button.innerHTML=icon('mountain',16)+'<span>Peak </span>'+label.slice(5);
+      button.setAttribute('aria-label',label);
+    }
     $('#placeLabels').append(button);
-    markers.push({button,position,layer,views});
+    markers.push({button,position,layer,views,kind});
   };
+  for(const {point,peak} of mountain.summits){
+    add('Peak '+peak,point.toArray(),horizon.group,()=>flyTo('peak'+peak),['all','top','peak'+peak],'summit');
+  }
+  const base=(name,lift,view)=>add(name,mountain.byName.get(lift).lines[0][0].toArray(),horizon.group,()=>flyTo(view),[view,'peak9'],'base');
+  base('The Village','Quicksilver SuperChair','village');
+  base('Beaver Run','Beaver Run SuperChair','overview');
+  for(const {name,point,liftName} of data.stations)if(liftName==='BreckConnect Gondola'){
+    const dest=name.includes('Peak 7')?'peak7':name.includes('Peak 8')?'peak8':'gondola';
+    add(name.replace('Peak 7 Station','Peak 7 Base').replace('Peak 8 Station','Peak 8 Base'),
+      mountain.position(point,5).toArray(),horizon.group,()=>flyTo(dest),[dest,'gondola'],'base');
+  }
   const byID=new Map(structures.buildings.map(b=>[b.id,b]));
   for(const [id,x,z,label,views] of [
     [5732,18,-197,null,['village','lot','overview','top']],
@@ -675,7 +760,7 @@ function makePlaces(){
     if(b)add(label||b.name,[x,b.peak+.7,z],structures.group,()=>showBuilding(b),views);
   }
   for (const item of lifts.items)if(item.kind!=='Learning carpet'){
-    add(item.name.replace(' SuperChair',''),item.position,lifts.group,()=>showLift(item),['station','quicksilver','overview','top']);
+    add(item.name.replace(' SuperChair',''),item.position,lifts.group,()=>showLift(item),['station','quicksilver','overview'],'lift');
   }
   add('Maggie Pond',[81,9.65,-54],pond.group,()=>showSite('pond'),['pond','overview','top']);
   add('Village plaza',[61.62,groundAt(61.62,-153.23)+.4,-153.23],plaza.group,()=>showSite('plaza'),['plaza']);
@@ -684,51 +769,71 @@ function makePlaces(){
 function paintPlaces(){
   const labelHost=$('#placeLabels');
   labelHost.hidden=!$('#lyPlaces').checked;
-  if(labelHost.hidden)return;
-  const w=host.clientWidth,h=host.clientHeight;
-  const max=w<560?2:w<900?3:4;
-  const routeMode=$('#lySki').checked;
-  const dist=camera.position.distanceTo(controls.target);
   const bounds=[];
-  for(const el of $$('.plot-switches,.scene-tools,#legend,#treeCard')){
-    if(el.hidden)continue;
+  for(const el of $$('.scene-toolbar,.scene-tools,#legend,#treeCard,#routeFocus')){
+    if(el.hidden||!el.offsetWidth)continue;
     bounds.push([el.offsetLeft-6,el.offsetTop-6,el.offsetLeft+el.offsetWidth+6,el.offsetTop+el.offsetHeight+6]);
   }
+  if(labelHost.hidden)return bounds;
+  const w=host.clientWidth,h=host.clientHeight;
+  const compact=w<740;
+  labelHost.classList.toggle('compact',compact);
+  const routeMode=$('#lySki').checked;
+  const dist=camera.position.distanceTo(controls.target);
+  const max=dist>1450?(w<560?5:8):w<560?2:w<900?3:4;
   const candidates=[];
   for(const m of markers){
-    const {layer,position,button,views}=m;
+    const {layer,position,button,views,kind}=m;
     if(!layer.visible || (routeMode&&layer===lifts.group))continue;
+    if(kind==='village'&&dist>1320||kind==='base'&&dist<1060&&state.view!=='gondola')continue;
+    if(state.selection.length&&(kind!=='base'||w<540))continue;
     labelPoint.fromArray(position);labelPoint.y*=state.exag;
     const d=labelPoint.distanceTo(camera.position);
     if(d>dist*1.68||d<dist*.36)continue;
     labelPoint.project(camera);
     const x=(.5+.5*labelPoint.x)*w,y=(.5-.5*labelPoint.y)*h;
     if(Math.abs(labelPoint.z)>=1 || x<32 || x>w-32 || y<59 || y>h-42)continue;
-    if(structures.group.visible&&structures.occluded(position,camera.position,state.exag))continue;
-    const priority=views.includes(state.view)?-2:0;
-    candidates.push({button,x,y,priority:priority+Math.abs(d/dist-1)*.55+Math.hypot(x/w-.5,y/h-.45)});
+    if(behindTerrain(labelPoint.fromArray(position),camera.position,state.exag,mountain.heightAt))continue;
+    if(structures.group.visible&&kind==='village'&&structures.occluded(position,camera.position,state.exag))continue;
+    const priority=(views.includes(state.view)?-2:0)+(kind==='summit'?-4:0);
+    candidates.push({button,x,y,kind,priority:priority+Math.abs(d/dist-1)*.55+Math.hypot(x/w-.5,y/h-.45)});
   }
   const shown=new Set();
-  for(const {x,y,button} of candidates.sort((a,b)=>a.priority-b.priority)){
+  for(const {x,y,button,kind} of candidates.sort((a,b)=>a.priority-b.priority)){
     if(shown.size>=max)break;
-    const half=button.textContent.length*(w<560?3.55:3.86)+13;
-    const l=x-half,r=x+half,t=y-51,b=y+6;
+    const small=kind==='summit'&&compact;
+    const half=small?13.5:button.textContent.length*(w<560?3.55:3.86)+(kind==='summit'?22:13);
+    const dx=small&&y<195?Math.min(0,w-71-x):0;
+    const l=x+dx-half,r=x+dx+half,t=y-(small?32:51),b=y+6;
     if(l<10||r>w-10||bounds.some(([a,c,d,e])=>a<r&&d>l&&c<b&&e>t))continue;
-    bounds.push([l-28,t-20,r+28,b+22]);
+    const gap=kind==='summit'?1:w<560?6:17;
+    bounds.push([l-gap,t-10,r+gap,b+12]);
     shown.add(button);
-    button.style.left=Math.round(x)+'px';button.style.top=Math.round(y)+'px';
+    button.style.left=Math.round(x+dx)+'px';button.style.top=Math.round(y)+'px';
+    if(small)button.style.setProperty('--stem',-dx+'px');
   }
   for(const {button} of markers)button.hidden=!shown.has(button);
+  return bounds;
 }
 
 // ---------------- UI: panel
+function chooseSurface(key){
+  // Raw raster passes and analyses are measured on the central survey.
+  // Never apply a new one to a tiny patch outside the current camera.
+  if(SRC[key].group!=='fused')revealPlot();
+  return setSurface(key);
+}
+function revealPlot(){
+  const t=controls.target;
+  if(controls.getDistance()>1550||Math.max(Math.abs(t.x),Math.abs(t.z))>350)flyTo('overview');
+}
 function renderPanel() {
   const fused = $('#srcFused'); fused.innerHTML = SEASONS.map(s => `<button data-src="fused_${s}">${SEASON_LABEL[s]}</button>`).join('');
   const hl = IMG.hires.slice().sort((a, b) => b.date.localeCompare(a.date));
   $('#srcHires').innerHTML = hl.map(h => `<button class="src" data-src="${h.key}"><span class="n">${SRC[h.key].label}</span><span class="m">${h.date} · ${h.gsd} m${h.shift_m ? ` · Δ${Math.hypot(...h.shift_m).toFixed(1)} m` : ''}</span><span class="s">${h.score.toFixed(0)}</span></button>`).join('')
     + SEASONS.map(s => `<button class="src" data-src="s2_${s}"><span class="n">Sentinel-2 ${SEASON_LABEL[s].toLowerCase()} median</span><span class="m">10 m · ${IMG.fused[s].n_scenes} passes</span><span class="s">10m</span></button>`).join('');
   $('#srcAnalysis').innerHTML = `<button data-src="chm">Canopy height</button><button data-src="ndvi_2023">NDVI 2023</button>`;
-  $$('[data-src]').forEach(b => b.onclick = () => setSurface(b.dataset.src));
+  $$('[data-src]').forEach(b => b.onclick = () => chooseSurface(b.dataset.src));
 }
 function renderStats() {
   if (!TREES) return;
@@ -737,7 +842,7 @@ function renderStats() {
   const mean = hs.reduce((a, b) => a + b, 0) / (hs.length || 1);
   const canopyHa = shown.reduce((a, t) => a + t.area, 0) / 10000;
   const area = (META.size * META.size) / 10000;
-  $('#stats').innerHTML = `<h3>Forest inventory</h3><div class="stat-grid">
+  $('#stats').innerHTML = `<h3>Peak 9 forest inventory</h3><div class="stat-grid">
     <div class="stat"><b>${shown.length.toLocaleString()}</b><span>trees ≥ ${state.minH} m</span></div>
     <div class="stat"><b>${(shown.length / area).toFixed(0)}</b><span>stems / ha</span></div>
     <div class="stat"><b>${mean.toFixed(1)} m</b><span>mean height</span></div>
@@ -752,16 +857,22 @@ function renderStats() {
   bins.forEach((b, i) => { g.fillStyle = '#5aa6f2'; const bh = b / mx * 110; g.fillRect(i * 33 + 2, 120 - bh, 29, bh); });
   g.fillStyle = '#64746c'; g.font = '20px JetBrains Mono'; g.fillText('0', 2, 140); g.fillText('18 m', 270, 140); g.fillText('36 m', 530, 140);
 }
+let wideTerrain=false;
+const outsidePlot=()=>controls.getDistance()>1450||Math.max(Math.abs(controls.target.x),Math.abs(controls.target.z))>370;
 function renderLegend() {
   const L = $('#legend'); const parts = [];
   if (state.mode !== 'scene') { L.hidden = true; return; } L.hidden = false;
-  const s = SRC[state.surface]; parts.push(`<h4>${s.label}</h4><div class="rl"><span>${s.meta}</span></div>`);
+  const s=SRC[state.surface],fused=s.group==='fused';
+  wideTerrain=outsidePlot();
+  const label=fused&&wideTerrain?(s.season==='winter'?'Winter terrain':'Snow-free terrain'):s.label;
+  const meta=fused&&wideTerrain?(s.season==='winter'?'NAIP + 6 Sentinel-2 passes':'NAIP 2023 · USGS 3DEP'):s.meta;
+  parts.push(`<h4>${label}</h4><div class="rl"><span>${meta}</span></div>`);
   if ($('#lyPoints').checked && state.ptMode === 0) parts.push(CLASS.map(c => `<div class="li"><i style="--c:${c.c}"></i>${c.n}</div>`).join(''));
   if ($('#lyPoints').checked && state.ptMode === 1) parts.push(`<h4>Height above ground</h4><div class="ramp" style="background:linear-gradient(90deg,#2e408c,#33b3bf,#f2eb8c)"></div><div class="rl"><span>0 m</span><span>30 m</span></div>`);
   if ($('#lyVox').checked) parts.push(`<h4 style="margin-top:8px">Plant area density</h4><div class="ramp" style="background:linear-gradient(90deg,#0d2ebf,#3a7ae0,#c9f0ff)"></div><div class="rl"><span>0.2</span><span>6.8 m²/m³</span></div>`);
   if (state.surface === 'chm') parts.push(`<div class="ramp" style="background:linear-gradient(90deg,#440154,#21918c,#fde725)"></div><div class="rl"><span>0 m</span><span>30 m</span></div>`);
   if (state.surface === 'ndvi_2023') parts.push(`<div class="ramp" style="background:linear-gradient(90deg,#a50026,#ffffbf,#006837)"></div><div class="rl"><span>−0.1</span><span>0.6</span></div>`);
-  if ($('#lySki').checked) parts.push('<div class="li plot-key"><i style="--c:#0da363"></i>Green runs <i style="--c:#e74836"></i>Lifts &amp; carpets</div>');
+  if ($('#lySki').checked) parts.push('<div class="scene-key"><span><i></i>Beginner</span><span><i></i>Intermediate</span><span><i></i>Advanced</span><span><i></i>Expert</span><span><i></i>Lifts</span><span><i></i>Hikes</span></div>');
   L.innerHTML = parts.join('');
 }
 
@@ -836,7 +947,7 @@ function viewCanvas(v) { if (v.src === 'hr') { const c = document.createElement(
 async function drapeView(v) {
   let key = v.key;
   if (v.src !== 'hr') { key = 'scene_' + v.id; if (!SRC[key]) SRC[key] = { label: viewName(v), canvas: sceneCanvas(v, 1), pixel: true, season: v.season, meta: `${v.gsd} m · cloud ${(v.cloud * 100).toFixed(0)}% · snow ${(v.snow * 100).toFixed(0)}%` }; }
-  await navigate('scene'); await setSurface(key);
+  await navigate('scene'); await chooseSurface(key);
 }
 function renderRanking() {
   const vs = allViews().filter(v => rankSeason === 'all' || v.season === rankSeason).sort((a, b) => b.score - a.score);
@@ -919,29 +1030,86 @@ export function activate(m) {
   if (m === 'ranking') renderRanking();
   if (m === 'scene') {
     resize();
-    if(!state.started){ flyTo('village',true);state.started=true; }
+    if(!state.started){ flyTo('peak9',true);state.started=true; }
   }else{expandScene(false);}
   renderLegend(); closeCard();
   localAttribution();invalidate();
 }
-export function viewPlot(){
+export function viewPlot(selection='peak9'){
+  showInk.range=true;
   $('#lySki').checked=true;$('#lyTerrain').checked=true;terrain.visible=true;
   $('#lyLifts').checked=lifts.group.visible=true;
   $('#orbit').checked=false;controls.autoRotate=false;
-  setSurface('fused_winter');flyTo('quicksilver');renderLegend();localAttribution();shadowChanged();
+  setSurface('fused_winter');
+  if(typeof selection==='string')flyTo(selection);else focusRoute(selection);
+  renderLegend();localAttribution();shadowChanged();
+}
+
+function wireSearch(){
+  const input=$('#sceneQuery'),list=$('#sceneResults');
+  const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+  const entries=mountain.entries.map(({f})=>({f,name:normalize(f.name),key:normalize('peak '+f.peak+' '+f.name)}));
+  let matches=[],index=-1;
+  function close(){
+    list.hidden=true;input.setAttribute('aria-expanded','false');
+    input.removeAttribute('aria-activedescendant');index=-1;
+  }
+  function choose(i){
+    if(!matches[i])return;
+    selectFeature(matches[i].f);
+    close();input.value='';input.blur();
+    if(innerWidth<=900)window.scrollTo({top:0,behavior:'instant'});
+  }
+  function show(){
+    const query=normalize(input.value);
+    if(!query)return close();
+    matches=entries.filter(e=>e.key.includes(query))
+      .sort((a,b)=>Number(b.name===query)-Number(a.name===query)||
+        Number(b.name.startsWith(query))-Number(a.name.startsWith(query))||
+        a.name.localeCompare(b.name)).slice(0,7);
+    index=-1;
+    list.innerHTML=matches.map(({f},i)=>`<button id="sceneOption${i}" role="option" tabindex="-1" aria-selected="false">
+      <i>${gradeIcon(level(f),16)}</i><span>${esc(f.name)}</span><small>Peak ${f.peak}</small></button>`).join('')||
+      '<p>No mapped trail or lift found.</p>';
+    list.hidden=false;input.setAttribute('aria-expanded','true');
+    input.removeAttribute('aria-activedescendant');
+    $$('button',list).forEach((el,i)=>el.onclick=()=>choose(i));
+  }
+  input.oninput=input.onfocus=show;
+  input.onkeydown=e=>{
+    if(e.isComposing)return;
+    if(e.key==='Escape'){e.stopPropagation();close();input.value='';input.blur();return;}
+    if(e.key==='Enter'&&!list.hidden){e.preventDefault();choose(Math.max(0,index));return;}
+    if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;
+    e.preventDefault();if(list.hidden)show();
+    if(!matches.length||list.hidden)return;
+    index=index===-1?(e.key==='ArrowUp'?matches.length-1:0):(index+(e.key==='ArrowUp'?-1:1)+matches.length)%matches.length;
+    $$('button',list).forEach((b,i)=>b.setAttribute('aria-selected',i===index));
+    input.setAttribute('aria-activedescendant','sceneOption'+index);
+    list.children[index].scrollIntoView({block:'nearest'});
+  };
+  $('.scene-search').addEventListener('focusout',e=>{if(!e.currentTarget.contains(e.relatedTarget))close();});
+  list.addEventListener('mousedown',e=>e.preventDefault());
 }
 function wire() {
-  $('#panel').addEventListener('input',invalidate);
-  $('#panel').addEventListener('click',invalidate);
+  wireSearch();
+  $('#clearFocus').onclick=clearSelection;
+  $('#focusMap').onclick=()=>navigate('ski',false,selectedRoute||state.selection[0]);
+  // Search keystrokes change the suggestion list, not the 3D scene.
+  $('#panel').addEventListener('input',e=>{if(e.target.id!=='sceneQuery')invalidate();});
   $('#lyPlaces').onchange=invalidate;
   $('#sceneExpand').onclick=()=>expandScene(!document.body.classList.contains('scene-wide'));
   $('#sceneIn').onclick=()=>zoomBy(.75);
   $('#sceneOut').onclick=()=>zoomBy(4/3);
-  $('#sceneFit').onclick=()=>flyTo(state.view||'village');
+  $('#sceneFit').onclick=()=>resetCamera();
   document.addEventListener('keydown',e=>{
     if(state.mode!=='scene'||$('dialog[open]'))return;
+    if(e.key==='/'&&e.target!==$('#sceneQuery')&&!e.metaKey&&!e.ctrlKey){
+      e.preventDefault();expandScene(false);$('#sceneQuery').focus();$('#sceneQuery').select();
+    }
     if(e.key==='Escape'){
       if(!card.hidden)closeCard();
+      else if(state.selection.length)clearSelection();
       else if(document.body.classList.contains('scene-wide'))expandScene(false);
     }
   });
@@ -953,16 +1121,22 @@ function wire() {
   };
   $('#lyLifts').onchange=e=>{lifts.group.visible=e.target.checked;closeCard();shadowChanged();};
   $('#lyDetails').onchange=()=>{closeCard();updateContext();};
-  $('#lySki').onchange=()=>{localAttribution();renderLegend();invalidate();};
+  $('#lySki').onchange=e=>{
+    showInk[inkMode(state.view)]=e.target.checked;
+    if(!e.target.checked)clearSelection();
+    localAttribution();renderLegend();invalidate();
+  };
   $('#cmpSki').onchange=()=>{localAttribution();drawCompare();};
   $('#lyTerrain').onchange = e => {terrain.visible=e.target.checked;closeCard();updateContext();};
-  $('#lyPoints').onchange = e => { points.visible = e.target.checked; if(points.visible&&state.ptMode===2)setSurface(state.surface);renderLegend(); };
-  $('#lyVox').onchange = e => { voxels.visible = e.target.checked; renderLegend(); };
+  $('#lyPoints').onchange = e => { points.visible = e.target.checked; if(points.visible)revealPlot();if(points.visible&&state.ptMode===2)setSurface(state.surface);renderLegend(); };
+  $('#lyVox').onchange = e => { voxels.visible = e.target.checked; if(voxels.visible)revealPlot();renderLegend(); };
   $('#lyTrees').onchange = e => { treeCrowns.visible = treeTrunks.visible = e.target.checked; closeCard();shadowChanged(); };
+  $('#lyWoods').onchange=invalidate;
   $$('#ptMode button').forEach(b => b.onclick = () => { $$('#ptMode button').forEach(x => x.classList.remove('on')); b.classList.add('on'); state.ptMode = +b.dataset.m;
     pointMat.uniforms.mode.value = state.ptMode; if (!$('#lyPoints').checked) { $('#lyPoints').checked = true; points.visible = true; }
+    revealPlot();
     if(state.ptMode===2)setSurface(state.surface);
-    renderLegend(); });
+    renderLegend();invalidate(); });
   $('#exag').oninput = e => {
     camAnim=null;
     const ratio=+e.target.value/state.exag;
@@ -970,12 +1144,16 @@ function wire() {
     controls.target.y*=ratio;
     state.exag=+e.target.value;
     world.scale.y=state.exag;
+    if(!state.manual&&state.view)resetCamera(true);
     $('#exagV').textContent=state.exag.toFixed(1)+'×';
     shadowChanged();
   };
   $('#minH').oninput = e => { state.minH = +e.target.value; $('#minHV').textContent = state.minH + ' m'; closeCard();layoutTrees(); };
-  $$('#cams button').forEach(b => b.onclick = () => flyTo(b.dataset.c));
-  $('#orbit').onchange = e => { controls.autoRotate = e.target.checked; controls.autoRotateSpeed = 0.5; };
+  $$('#cams button,#scenePeaks button').forEach(b=>b.onclick=()=>{
+    flyTo(b.dataset.c);
+    if(innerWidth<=900)window.scrollTo({top:0,behavior:'instant'});
+  });
+  $('#orbit').onchange = e => { controls.autoRotate = e.target.checked; controls.autoRotateSpeed = 0.5;state.manual=true; };
   $$('#rankSeason button').forEach(b => b.onclick = () => { $$('#rankSeason button').forEach(x => x.classList.remove('on')); b.classList.add('on'); rankSeason = b.dataset.s; renderRanking(); });
   window.addEventListener('resize', () => {
     if (state.mode === 'ranking') { drawTimeline(); drawPheno(); }
@@ -992,14 +1170,14 @@ function renderKPIs() {
 export async function boot(go,data) {
   navigate=go;
   try {
-    progress(0.05, 'Loading Peak 9…');
+    progress(0.05, 'Loading Breckenridge…');
     META=data.meta;localRoutes=clipToPlot(data.features,META);
-    const [trees,images,input,heights,q,vb,s2,ls,context]=await Promise.all([
+    const [trees,images,input,heights,q,vb,s2,ls,context,groves]=await Promise.all([
       fetch(D+'trees.json').then(r=>r.json()),fetch(D+'imagery.json').then(r=>r.json()),
       loadStructures().then(x=>{progress(.46,'Fitting rooflines…');return x;}),
       bin(D+'terrain.bin',Float32Array),bin(D+'points.bin',Uint16Array),bin(D+'voxels.bin',Uint16Array),
       loadImage(D+'tex/atlas_s2.png'),loadImage(D+'tex/atlas_ls.png'),
-      loadHorizon().catch(e=>{console.warn(e);return null;})
+      loadHorizon(),loadAlpine()
     ]);
     const rejects=new Set(input.rejected);
     candidates=trees.length;
@@ -1007,24 +1185,24 @@ export async function boot(go,data) {
     IMG=images; terrainH=heights;
     atlasImg.s2=s2;atlasImg.ls=ls;
     buildRegistry(); renderPanel(); renderKPIs(); cmpOptions();
-    progress(.55,'Building the Village…');
+    progress(.55,'Fitting terrain across five peaks…');
     buildTerrain();
+    horizon=buildHorizon(context,groundAt,META);
+    mountain=buildMountain(data,horizon.heightAt);
+    alpine=buildAlpine(groves,horizon.heightAt);
+    world.add(horizon.group,alpine.group);
     structures=buildStructures(input,groundAt);
-    lifts=buildLifts({localRoutes,groundAt,meta:META});
+    network=buildNetwork($('#sceneRoutes'),mountain,structures);
+    lifts=buildLifts({localRoutes,features:data.features,groundAt:horizon.heightAt,meta:META});
     pond=buildPond({groundAt,meta:META});
     plaza=buildPlaza({groundAt,meta:META});
     parking=buildParking({groundAt,meta:META});
     world.add(structures.group,lifts.group,pond.group,plaza.group,parking.group);
-    if(context){
-      horizon=buildHorizon(context,groundAt,META);
-      world.add(horizon.group);
-    }
     progress(.73,'Screening tree crowns…');
     buildPoints(q); buildVoxels(vb); buildTrees();
     progress(0.9, 'Draping imagery…');
-    await setSurface('fused_summer');
-    makePlaces();wire();initCompare();initTimeline();resize();
-    flyTo('village',true);
+    await setSurface('fused_winter');
+    makePlaces(data);wire();initCompare();initTimeline();resize();
     document.fonts.ready.then(invalidate);
     progress(1); setTimeout(() => $('#loading').classList.add('done'), 200);
   } catch (e) { $('#loadTxt').textContent = 'Could not load data: ' + e.message;throw e; }
@@ -1035,9 +1213,20 @@ renderer.setAnimationLoop((now) => {
   controls.update();
   if (pointMat) pointMat.uniforms.scale.value = renderer.getPixelRatio();
   if(dirty||camAnim) {
-    horizon?.frame(camera.position.distanceTo(controls.target),terrain.visible&&SRC[state.surface].group==='fused',
-      structures.group.visible,treeCrowns.visible);
-    renderer.render(scene,camera);paintSceneRoutes();paintPlaces();dirty=false;
+    keepAboveGround();
+    const distance=controls.getDistance(),woods=$('#lyWoods').checked;
+    horizon.frame(updateTownDetail(),terrain.visible,structures.group.visible,woods);
+    alpine.group.visible=woods&&terrain.visible;
+    alpine.frame(camera,controls.target,state.exag);
+    if(lifts.group.visible)lifts.frame(camera,state.exag);
+    renderer.render(scene,camera);
+    if(wideTerrain!==outsidePlot())renderLegend();
+    const blocked=paintPlaces();
+    network.paint({camera,distance,blocked,view:state.view,exag:state.exag,ids:state.selection,
+      enabled:$('#lySki').checked,names:$('#lyPlaces').checked,
+      w:host.clientWidth,h:host.clientHeight,dpr:renderer.getPixelRatio()});
+    dirty=false;
   }
 });
-window.__fl = { state, setSurface, setMode:m=>navigate(m), flyTo, camera, controls };
+window.__fl = {state,setSurface,setMode:m=>navigate(m),flyTo,camera,controls,
+  get mountain(){return mountain;},get network(){return network;},get lifts(){return lifts;}};
