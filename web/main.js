@@ -160,6 +160,11 @@ function setupSources(data) {
     <p>The local 700 m plot at 500 S Park Avenue uses USGS 3DEP CO Central Western 2016 LiDAR and NAIP, Vantor via Esri World Imagery, Sentinel-2 and Landsat 8–9 imagery. Raster data via ${link('https://planetarycomputer.microsoft.com/','Microsoft Planetary Computer')} and Esri.</p>
     <h3>Map data &amp; attribution</h3>
     <p>Data from ${link('https://www.openskidata.org/','OpenSkiData')} / ${link('https://openskimap.org','OpenSkiMap.org')}, ${link('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors')} (ODbL), ${link('https://skimap.org','Skimap.org')}, ${link('https://whosonfirst.org/docs/licenses/',"Who's On First")}, ${link('https://mapterhorn.com/attribution','© Mapterhorn')}.</p>
-    <p>Derived geographic data is available under ${link(data.license,'ODbL 1.0')}. <a href="resort/routes.json" download="breck-routes.json">Download routes (JSON, UTM 13N)</a>.</p>
+    <p>Derived geographic data is available under ${link(data.license,'ODbL 1.0')}. <a id="exportRoutes" href="resort/routes.json" download="breck-routes.json" target="_blank" rel="noopener">Download routes (JSON, UTM 13N)</a>.</p>
     <p>Summit positions: ${link('https://edits.nationalmap.gov/apps/gaz-domestic/public/summary/179626','USGS GNIS')} · ${link('https://www.peakbagger.com/peak.aspx?pid=5811','Peakbagger')} · ${link('https://www.14ers.com/peaks/10870/13er-peak-8-tenmile','14ers.com')}</p>`;
+  // A sandboxed preview can treat the static JSON as cross-origin and ignore
+  // the download attribute. Export the already-loaded dataset in this document.
+  const {attribution,license,features,stations}=data;
+  const routes=new Blob([JSON.stringify({attribution,license,features,stations})],{type:'application/json'});
+  $('#exportRoutes').href=URL.createObjectURL(routes);
 }
