@@ -435,7 +435,10 @@ export function setupExplorer(data,openPlot){
     }
   });
   refresh();
-  return {atlas,show:()=>{atlas.resize();atlas.paint();},hide:()=>{
+  return {atlas,openFeature:id=>{
+    const feature=byId.get(id);
+    if(feature)open({feature});
+  },show:()=>{atlas.resize();atlas.paint();},hide:()=>{
     dispose?.();dispose=null;
     if(selected())refresh(false,content.scrollTop);
     atlas.hover(null);atlas.showLayers(false);

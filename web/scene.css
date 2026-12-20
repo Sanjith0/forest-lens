@@ -1,0 +1,144 @@
+/* Local terrain workspace. The 3D scene and its inspector use the ski map's
+   palette and layout; the comparison/ranking canvases remain independent. */
+body[data-mode=scene] {
+  --panel: clamp(320px, 24vw, 370px);
+  --accent: #b6eac8;
+  --accent2: #83ccaa;
+}
+#scene {
+  background: radial-gradient(ellipse at 45% 28%,#243d3b,#112522 63%,#0a1716);
+  user-select: none;
+}
+#scene canvas:not(.overlay-canvas) { outline-offset: -3px; touch-action: none; cursor: grab; }
+#scene canvas:not(.overlay-canvas):active {cursor: grabbing}
+#scene .plot-switches, #scene .scene-tools {
+  position:absolute; left:18px; top:18px; background:#11231ff2;
+  box-shadow: 0 2px 10px #0d241926; border:1px solid #ffffff3d;
+  border-radius: 9px; padding: 4px; z-index: 2;
+  display: flex; gap: 2px; backdrop-filter: blur(10px);
+}
+#scene .plot-control {
+  position:static; gap:7px; border:0; font-size:13px; height:34px; display:flex;
+  padding:0 11px; border-radius:6px; color:#d6e7df; background:none;
+}
+#scene .plot-control:hover,.scene-tools button:hover{background:#ffffff14;color:white}
+#scene .plot-control:has(input:checked){background:#345744;color:#e2ffeb}
+#scene .plot-control:has(:focus-visible){outline:2px solid white}
+#scene .plot-control input{position:absolute;pointer-events:none;opacity:0;width:0;height:0}
+#scene .scene-tools {right:18px; left:auto; flex-direction:column;gap:1px}
+.scene-tools button{
+  display:grid; place-items:center; color:#eff7f2; border-radius:5px;
+  background:none; border:0; width:34px; height:34px; cursor:pointer;
+}
+.scene-tools button svg{width:18px;height:18px}
+.scene-tools button:first-child{margin-bottom:4px}
+.scene-tools button:first-child::after{content:"";position:absolute;top:40px;width:24px;border-bottom:1px solid #fff3}
+.scene-wide #panel{display:none}
+body[data-mode=scene].scene-wide .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;height:calc(100dvh - var(--head))}
+.panel {background:#13211e; border-color:var(--rule); color:#e7f1eb}
+.panel .psec {padding:18px 20px; border-color:var(--rule)}
+.panel-heading {display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.psec h3 {font-size:12px;font-weight:600;letter-spacing:.085em;margin-bottom:12px;color:#adbfba}
+.panel-heading h3{margin-bottom:0}
+.psec .chips {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.psec .chips button,.psec .seg button,.psec .src{
+  background:#ffffff06; color:#d4e2db; border:1px solid #ffffff21;
+  font-size:13.5px;letter-spacing:-.01em; font-weight:400;
+  transition: background .14s,border-color .14s;
+}
+.psec .chips button{
+  display:flex;justify-content:center;align-items:center;gap:7px;
+  padding:5px 3px; min-height:35px
+}
+.psec .chips button svg{width:16px;height:16px}
+.psec .chips button:hover,.psec .seg button:hover,.psec .src:hover{background:#ffffff12;border-color:#cadad763}
+.psec .chips button.on,.psec .seg button.on,.psec .src.on {
+  background:#264c3b;color:#d0fada;border:1px solid #a3edb989
+}
+.psec #srcFused{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#srcFused button{padding-inline:0;min-height:36px;font-size:13px}
+.psec .tog{min-height:30px;font-size:14px;color:#e8eee9;gap:10px}
+.psec .tog small{margin-left:auto;font:12px var(--mono);color:#9db7ad}
+.psec .tog input{accent-color:#a4dcb8;width:15px;height:15px;flex:none}
+.psec .panel-heading .tog{font-size:12.5px;gap:7px;color:#bdd0c8;min-height:0;padding:0}
+.psec .panel-heading input{width:14px;height:14px}
+.psec .slider {margin-top:13px;grid-template-columns:1fr auto;gap:4px;color:#c9d9d2;font-size:13px}
+.psec .slider b {grid-column:2;grid-row:1;color:#cfe6db;font-size:12px}
+.psec .slider input {grid-row:2;height:16px;width:100%;accent-color:#a4dcb8;cursor:pointer}
+.psec .note, .scene-help{font-size:12.5px;line-height:1.45;color:#a9bfb6;margin-top:12px}
+.psec .seg{display:flex}
+.psec .seg.sm button{font-size:12.5px;padding:5px 10px}
+.psec .src{padding:9px 11px}
+.psec .src .m{font-size:11px;color:#a2baae}
+.psec .src .s {font-size:13px}
+#scene #placeLabels {position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#placeLabels button {
+  position:absolute; pointer-events:auto; padding:5px 10px; border-radius:6px;
+  border:1px solid #ffffff59; background:#10241fec; color:white;
+  font-size:12.5px; line-height:16px; font-weight:500; letter-spacing:.002em;
+  white-space:nowrap; transform:translate(-50%,calc(-100% - 20px));
+  box-shadow:0 2px 8px #0002;
+}
+#placeLabels button:hover {color:#ddffe6;background:#285b42}
+#placeLabels button:before,#placeLabels button:after{content:"";position:absolute;left:50%;top:100%;background:#f7fdf8e6}
+#placeLabels button:before{width:1px;height:20px}
+#placeLabels button:after{width:6px;height:6px;border-radius:50%;margin-left:-3px;margin-top:18px;box-shadow:0 1px 4px #0e231d99}
+body[data-mode=scene] .attrib{left:14px;bottom:10px;max-width:calc(100% - 28px);font-size:11.5px}
+body[data-mode=scene] .attrib button {padding:2px}
+.tree-card,.overlay-legend {
+  background:#10221ff2;box-shadow:0 2px 12px #081a1829;
+  border:1px solid #ffffff38;border-radius:9px;backdrop-filter:blur(10px);
+}
+.overlay-legend {bottom:45px;right:18px;pointer-events:none;max-width:285px;padding:12px 14px}
+.overlay-legend .rl{color:#bdcec6;line-height:1.5;font-size:11.5px}
+.overlay-legend .li{color:#dae5df}
+.overlay-legend h4{color:#f0faf4;font-size:14px}
+.tree-card{left:18px;top:74px;width:min(298px,calc(100% - 80px));padding:16px 17px;max-height:calc(100% - 118px);overflow:auto}
+.tree-card .place-type {
+  font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#b0d5c2;margin:0 21px 5px 0
+}
+.tree-card .x{right:7px;top:7px;padding:4px 8px;line-height:1;font-size:22px;color:#cfddd6}
+.tree-card h4 {font-size:21px;line-height:1.18;letter-spacing:-.015em;padding-right:14px;color:#fff;margin-bottom:10px}
+.tree-card dl{grid-template-columns:minmax(0,1fr) auto;font-size:13.5px;gap:6px 10px}
+.tree-card dt{color:#bdd1c6}
+.tree-card dd{font-size:12.5px;align-self:center}
+.tree-card p{font-size:13px;color:#e2eee7;line-height:1.45}
+.tree-card .note{font-size:12px;color:#b1c7bd;border-top:1px solid #fff2;padding-top:9px}
+.tree-card .card-action{color:#c0eccd;background:none;border:0;padding:10px 0 0;font-size:13px;display:flex;align-items:center;gap:7px}
+.tree-card .card-action:hover{text-decoration:underline}
+.tree-card .card-action svg{width:14px;height:14px}
+@media(max-width:900px){
+  body[data-mode=scene]{--panel:100%}
+  body[data-mode=scene] .layout {grid-template-rows:clamp(360px,58dvh,760px) auto}
+  .panel .psec{padding:16px 18px}
+  #cams{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .overlay-legend{bottom:38px;right:12px}
+  .tree-card{left:12px;top:65px}
+  #scene .scene-tools {top:12px;right:12px}
+  #scene .plot-switches{top:12px;left:12px}
+}
+@media(max-width:670px){
+  #scene .scene-tools {top:10px;right:10px;padding:3px}
+  #scene .scene-tools button {width:32px;height:32px}
+  #scene .scene-tools button:first-child::after{top:37px}
+  #scene .plot-switches {top:10px;left:10px;padding:3px}
+  #scene .plot-control{height:32px;padding-inline:9px;font-size:12px;gap:5px}
+  #scene .plot-control [data-icon] svg{width:15px;height:15px}
+  #placeLabels button{font-size:11.5px;line-height:15px;padding:4px 8px}
+  .overlay-legend {bottom:34px;right:10px;max-width:min(70%,240px);padding:7px 10px}
+  .overlay-legend h4 {font-size:12px;margin-bottom:1px}
+  .overlay-legend .rl{font-size:10.5px}
+  .overlay-legend .li{font-size:11px}
+  body[data-mode=scene] .attrib {left:10px;bottom:7px;max-width:calc(100% - 20px);font-size:10.5px}
+  #stage:has(.tree-card:not([hidden])) .overlay-legend {display:none}
+  .tree-card {max-height:calc(100% - 96px);left:10px;top:60px}
+  .tree-card dl{font-size:12.5px}
+  .tree-card dd{font-size:11.5px}
+  .tree-card h4{font-size:19px}
+  #cams{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .psec .chips button{min-height:37px}
+  .psec .tog {min-height:35px}
+  .psec .panel-heading .tog{min-height:0}
+  .panel .psec{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){.psec button{transition:none!important}}

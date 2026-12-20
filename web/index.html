@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Forest Lens · Breckenridge</title>
-<meta name="description" content="Explore Breckenridge ski trails across five peaks, compare seasonal satellite passes and inspect the forest at the base of Peak 9.">
+<meta name="description" content="Explore the lodges, lifts and forest at Peak 9 in 3D. Compare seasonal satellite imagery and follow Breckenridge ski routes across five peaks.">
 <meta name="theme-color" content="#101b19">
 <link rel="icon" type="image/svg+xml" href="tree.svg">
-<link rel="preload" as="image" href="resort/winter-preview.webp" fetchpriority="high">
 <link rel="preconnect" href="https://api.fontshare.com">
 <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&f[]=zodiak@500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="resort.css">
+<link rel="stylesheet" href="scene.css?v=6">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.183.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.183.0/examples/jsm/"}}
 </script>
 </head>
-<body data-mode="ski">
+<body data-mode="scene">
 <a class="skip" href="#stage">Skip to workspace</a>
 <header class="top">
   <div class="brand">
@@ -29,8 +29,8 @@
     </div>
   </div>
   <nav class="modes" aria-label="Workspace">
-    <button class="mode on" data-mode="ski" aria-current="page"><i data-icon="route"></i>Ski routes</button>
-    <button class="mode" data-mode="scene"><i data-icon="box"></i>3D scene</button>
+    <button class="mode" data-mode="ski"><i data-icon="route"></i>Ski routes</button>
+    <button class="mode on" data-mode="scene" aria-current="page"><i data-icon="box"></i>3D scene</button>
     <button class="mode" data-mode="compare" aria-label="Swipe compare"><i data-icon="compare"></i><span class="wide-mode">Swipe compare</span><span class="short-mode">Compare</span></button>
     <button class="mode" data-mode="seasons" aria-label="Season matrix"><i data-icon="seasons"></i><span class="wide-mode">Season matrix</span><span class="short-mode">Seasons</span></button>
     <button class="mode" data-mode="ranking" aria-label="Best view ranking"><i data-icon="ranking"></i><span class="wide-mode">Best view ranking</span><span class="short-mode">Ranking</span></button>
@@ -44,7 +44,7 @@
 
 <main class="layout">
   <section class="stage" id="stage" tabindex="-1" aria-label="Forest Lens workspace">
-    <div id="ski" class="view on">
+    <div id="ski" class="view">
       <div class="mountain" id="mountain">
         <canvas id="mapCanvas" tabindex="0" role="img" aria-label="Breckenridge relief map, Peaks 10 through 6. Drag or use arrow keys to pan, plus and minus to zoom. Select trails from the directory for details."></canvas>
         <div class="map-keys" id="summits"></div>
@@ -118,8 +118,18 @@
         <footer class="ski-foot"><span>Planning map · Not live</span><a href="https://www.breckenridge.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx" target="_blank" rel="noopener">Check openings<i data-icon="external"></i></a></footer>
       </aside>
     </div>
-    <div id="scene" class="view">
-      <label class="plot-control"><input type="checkbox" id="lySki"><i data-icon="route"></i>Ski routes</label>
+    <div id="scene" class="view on">
+      <div class="plot-switches">
+        <label class="plot-control"><input type="checkbox" id="lyPlaces" checked><i data-icon="lodge"></i>Places</label>
+        <label class="plot-control"><input type="checkbox" id="lySki"><i data-icon="route"></i>Ski routes</label>
+      </div>
+      <div id="placeLabels" aria-label="Visible landmarks"></div>
+      <div class="scene-tools">
+        <button id="sceneExpand" data-icon="expand" aria-label="Expand scene" title="Expand scene"></button>
+        <button id="sceneIn" data-icon="plus" aria-label="Zoom in" title="Zoom in"></button>
+        <button id="sceneOut" data-icon="minus" aria-label="Zoom out" title="Zoom out"></button>
+        <button id="sceneFit" data-icon="fit" aria-label="Reset view" title="Reset view"></button>
+      </div>
       <canvas id="sceneRoutes" class="overlay-canvas" hidden></canvas>
     </div>
     <div id="compare" class="view">
@@ -168,39 +178,48 @@
 
     <div class="overlay-legend" id="legend" hidden></div>
     <div class="attrib"><button data-sources title="See imagery and map sources"><i data-icon="info"></i><span id="localAttribution">LiDAR: USGS 3DEP CO Central Western 2016 · Imagery: USDA NAIP, Vantor via Esri World Imagery, ESA Copernicus Sentinel-2, USGS/NASA Landsat 8–9 · Microsoft Planetary Computer</span></button></div>
-    <div class="tree-card" id="treeCard" hidden></div>
-    <div class="loading" id="loading"><div class="bar"><i id="loadBar"></i></div><span id="loadTxt">Loading LiDAR…</span></div>
+    <div class="tree-card" role="region" aria-live="polite" aria-label="Feature details" id="treeCard" hidden></div>
+    <div class="loading" id="loading"><div class="bar"><i id="loadBar"></i></div><span id="loadTxt">Loading Peak 9…</span></div>
   </section>
 
   <aside class="panel" id="panel">
+    <div class="psec scene-views">
+      <div class="panel-heading"><h3>Camera views</h3><label class="tog"><input type="checkbox" id="orbit"><span>Slow orbit</span></label></div>
+      <div id="cams" class="chips" role="group" aria-label="Camera views">
+        <button data-c="village" class="on"><i data-icon="lodge"></i>Village</button><button data-c="clock">Clock tower</button>
+        <button data-c="plaza">Village plaza</button><button data-c="pond">Maggie Pond</button>
+        <button data-c="lot">Peak 9 lot</button><button data-c="station"><i data-icon="lift"></i>Lift station</button>
+        <button data-c="quicksilver">Quicksilver</button><button data-c="forest"><i data-icon="tree"></i>Forest edge</button>
+        <button data-c="overview">Overview</button><button data-c="top">Top-down</button>
+      </div>
+      <p class="scene-help">Drag to orbit. Select a building, lift or tree to inspect it.</p>
+    </div>
     <div class="psec">
-      <h3>Surface</h3>
-      <div class="group-label">Fused 0.3 m seasonal views</div>
-      <div class="chips" id="srcFused"></div>
-      <div class="group-label">Single-source passes</div>
-      <div class="src-list" id="srcHires"></div>
-      <div class="group-label">Analysis layers</div>
-      <div class="chips" id="srcAnalysis"></div>
+      <h3>Seasonal fusion</h3>
+      <div class="chips" id="srcFused" role="group" aria-label="Seasonal fusion"></div>
     </div>
     <div class="psec">
       <h3>Layers</h3>
+      <label class="tog"><input type="checkbox" id="lyBuildings" checked><span>Buildings</span><small id="buildingCount"></small></label>
+      <label class="tog"><input type="checkbox" id="lyLifts" checked><span>Lift facilities</span><small id="liftCount"></small></label>
+      <label class="tog"><input type="checkbox" id="lyDetails" checked><span>Plaza, pond &amp; parking</span></label>
+      <label class="tog"><input type="checkbox" id="lyTrees" checked><span>Detected trees</span><small id="crownCount"></small></label>
       <label class="tog"><input type="checkbox" id="lyTerrain" checked><span>Draped terrain</span></label>
       <label class="tog"><input type="checkbox" id="lyPoints"><span>LiDAR points</span></label>
       <div class="sub-ctl" id="ptCtl">
         <div class="seg sm" id="ptMode"><button data-m="0" class="on">Class</button><button data-m="1">Height</button><button data-m="2">Imagery</button></div>
       </div>
       <label class="tog"><input type="checkbox" id="lyVox"><span>Plant area density voxels</span></label>
-      <label class="tog"><input type="checkbox" id="lyTrees" checked><span>Detected trees</span></label>
-      <div class="slider"><span>Vertical exaggeration</span><input type="range" id="exag" min="1" max="3" step="0.1" value="1.4"><b id="exagV">1.4×</b></div>
-      <div class="slider"><span>Min tree height</span><input type="range" id="minH" min="2" max="25" step="1" value="3"><b id="minHV">3 m</b></div>
+      <div class="slider"><label for="exag">Vertical exaggeration</label><input type="range" id="exag" min="1" max="3" step="0.1" value="1"><b id="exagV">1.0×</b></div>
+      <div class="slider"><label for="minH">Min tree height</label><input type="range" id="minH" min="2" max="25" step="1" value="3"><b id="minHV">3 m</b></div>
     </div>
     <div class="psec">
-      <h3>Views</h3>
-      <div class="chips" id="cams">
-        <button data-c="overview">Overview</button><button data-c="lot">Peak 9 lot</button><button data-c="forest">Forest edge</button><button data-c="top">Top-down</button>
-        <button data-c="quicksilver">Quicksilver</button>
-      </div>
-      <label class="tog"><input type="checkbox" id="orbit"><span>Slow orbit</span></label>
+      <h3>Analysis layers</h3>
+      <div class="chips" id="srcAnalysis"></div>
+    </div>
+    <div class="psec">
+      <h3>Single-source passes</h3>
+      <div class="src-list" id="srcHires"></div>
     </div>
     <div class="psec" id="stats"></div>
   </aside>
@@ -227,6 +246,6 @@
   <div class="dialog-head"><h2 id="dataTitle">Map &amp; data sources</h2><button class="dialog-close" aria-label="Close sources" data-close><i data-icon="x"></i></button></div>
   <div id="sourcesBody"></div>
 </dialog>
-<script type="module" src="main.js?v=2.1"></script>
+<script type="module" src="main.js?v=6"></script>
 </body>
 </html>

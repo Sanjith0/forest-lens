@@ -1,5 +1,5 @@
 import {$,$$,icon,clamp,dist,interp,link,escape as esc} from './common.js';
-import {setupExplorer} from './trails.js';
+import {setupExplorer} from './trails.js?v=6';
 
 $$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 const read=async path=>{
@@ -12,7 +12,7 @@ const bundle=Promise.all([
   read('resort/projection.json'), read('resort/height.bin'),read('data/meta.json')
 ]).then(([routes,guide,projection,heights,meta])=>({...routes,guide,projection,heights,meta}));
 
-let explorer,forest,forestStart,mode='ski';
+let explorer,forest,forestStart,mode='scene';
 const ready=bundle.then(data=>{
   explorer=setupExplorer(data,()=>change('scene',true));
   setupSources(data);
@@ -25,8 +25,9 @@ const ready=bundle.then(data=>{
   $('#mapWait button').onclick=()=>location.reload();
 });
 
-async function change(m,plot=false) {
+async function change(m,plot=false,featureID) {
   if(m!==mode && mode==='ski')explorer?.hide();
+  if(m!=='scene') document.body.classList.remove('scene-wide');
   mode=m;
   document.body.dataset.mode=m;
   $$('.mode').forEach(b=>{
@@ -37,10 +38,12 @@ async function change(m,plot=false) {
   $$('.view').forEach(v=>v.classList.toggle('on',v.id===m));
   $('#legend').hidden=true;$('#treeCard').hidden=true;
   if(m==='ski'){
-    forest?.activate('ski');explorer?.show();return;
+    forest?.activate('ski');explorer?.show();
+    if(featureID!=null)explorer?.openFeature(featureID);
+    return;
   }
   try{
-    if(!forestStart)forestStart=Promise.all([import('./app.js?v=2'),bundle]).then(async([app,data])=>{
+    if(!forestStart)forestStart=Promise.all([import('./app.js?v=6'),bundle]).then(async([app,data])=>{
       await app.boot(change,data);forest=app;return app;
     });
     const app=await forestStart;
@@ -54,6 +57,9 @@ async function change(m,plot=false) {
   }
 }
 $$('.mode').forEach(b=>b.onclick=()=>change(b.dataset.mode));
+// Start in the reconstructed local scene; an explicit #ski still opens
+// the resort directory without downloading the local meshes and textures.
+change(location.hash==='#ski'?'ski':'scene');
 document.addEventListener('click',e=>{
   const action=e.target.closest('button');if(!action)return;
   const d=action.dataset;
@@ -158,6 +164,12 @@ function setupSources(data) {
     <p>Summer texture uses ${link('https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip','USDA NAIP 2023')}. Winter combines its detail with the median of six cloud-masked ${link('https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a','Copernicus Sentinel-2')} scenes. The imagery is shaded for relief, not actual snow depth.</p>
     <p class="date-list">${esc(dates)}</p>
     <p>The local 700 m plot at 500 S Park Avenue uses USGS 3DEP CO Central Western 2016 LiDAR and NAIP, Vantor via Esri World Imagery, Sentinel-2 and Landsat 8–9 imagery. Raster data via ${link('https://planetarycomputer.microsoft.com/','Microsoft Planetary Computer')} and Esri.</p>
+    <h3>Peak 9 buildings and facilities</h3>
+    <p>The 3D view combines ${link('https://gis.summitcountyco.gov/arcgis/rest/services/GIS_Base_Data/Building_Footprints_2026/FeatureServer/0','Summit County Government’s 2026 building footprints')} and ${link('https://services6.arcgis.com/dmNYNuTJZDtkcRJq/arcgis/rest/services/Address_Points/FeatureServer/0','address points')} with ${link('https://planetarycomputer.microsoft.com/dataset/3dep-lidar-copc','2016 USGS 3DEP returns')}. Multiple outlines can belong to one complex. The 96th percentile of first-return heights above ground estimates each roof height. Slopes, setbacks and terraces are fitted, not construction drawings.</p>
+    <p>Roof colors come from height-adjusted ${link('https://planetarycomputer.microsoft.com/dataset/naip','2023 NAIP aerial imagery')}. Wall colors, trim, glazing, balconies and rooftop equipment are inferred from exterior references including the ${link('https://www.thevillageatbreckenridge.org/buildings/','Village directory')}, ${link('https://www.thevillageatbreckenridge.org/gallery/','Village gallery')}, ${link('https://ptbreck.com/subdivision/main-street-station-condos/','Main Street Station')}, ${link('https://www.marriott.com/en-us/hotels/qkbvi-marriotts-mountain-valley-lodge-at-breckenridge/photos/','Mountain Valley Lodge')} and ${link('https://beaverrun.com/photo-gallery/','Beaver Run')}. They are not measured paint colors or street photography.</p>
+    <p>The ${link('https://liftblog.com/quicksilver-super6-breckenridge-co/','Quicksilver terminal')} and lift equipment use mapped paths, aerial photos and LiDAR. Chairs, cables, water, plaza furniture, parking and seasonal snow are illustrative, not live. The 3D fusion cleans displaced roof pixels from visible ground. Swipe compare uses the original rasters.</p>
+    <p>Beyond the 700 m plot, the surrounding town uses simplified county outlines and inferred heights. Background trees follow aerial vegetation patterns. Neither is selectable or included in the inventory. Choose Overview or Top-down to see the exact plot boundary.</p>
+    <p>Summit County Government, Colorado provides these GIS products for information only, as is, without warranties. Use at your own risk. See the ${link('https://summitcountyco.gov/services/information_systems_gis/gis/open_data.php','full county disclaimer')}.</p>
     <h3>Map data &amp; attribution</h3>
     <p>Data from ${link('https://www.openskidata.org/','OpenSkiData')} / ${link('https://openskimap.org','OpenSkiMap.org')}, ${link('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors')} (ODbL), ${link('https://skimap.org','Skimap.org')}, ${link('https://whosonfirst.org/docs/licenses/',"Who's On First")}, ${link('https://mapterhorn.com/attribution','© Mapterhorn')}.</p>
     <p>Derived geographic data is available under ${link(data.license,'ODbL 1.0')}. <a id="exportRoutes" href="resort/routes.json" download="breck-routes.json" target="_blank" rel="noopener">Download routes (JSON, UTM 13N)</a>.</p>

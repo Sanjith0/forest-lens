@@ -3,9 +3,20 @@
 ## 3D scene at Peak 9
 - Start: the 3D scene tab.
 - Steps: orbit and zoom the model, switch among seasonal fusions, an individual aerial pass, a Sentinel median, canopy height and NDVI.
-- Expect: the legend matches the surface. The LiDAR scene, four seasons, 3,978 candidate crowns and individual pass sources are available.
+- Expect: the legend matches the surface. The default inventory shows 3,509 crowns at 3 m, with a note that 469 of the original 3,978 candidate detections were screened out. Four seasons and individual pass sources are available.
 - Steps: toggle terrain, LiDAR points (class, height and imagery), plant density, and trees. Pick a crown and close the details. Change vertical exaggeration and minimum height. Open each view preset, and toggle slow orbit twice.
 - Expect: layer visibility, point legend, tree card, inventory and camera respond.
+
+## Buildings and facilities
+- Start: open the site with no fragment. Expect 3D scene → Village, 208 buildings, seven lift facilities and a summer view of the plaza. Open with `#ski` for the five-peak map instead.
+- Steps: select Wetterhorn, choose Focus on building, reset, then click Shavano on the model. Close the card. Try Clock tower, Village plaza, Maggie Pond and Peak 9 lot. Open a site card and Map & data sources.
+- Expect: the lodges rise from the terrain with different rooflines, projecting balconies, windows and trim. Cards distinguish the county footprint, estimated roof height and approximate finishes. Site details identify the plaza, parking and waterfront.
+- Steps: switch Summer → Winter → Summer. Toggle Places, Buildings, Lift facilities, Plaza, pond & parking, Draped terrain, Detected trees and Ski routes separately. Change vertical exaggeration and reset it. Select a tree at Forest edge.
+- Expect: snow changes roofs and trees, not the underlying wall finish. No trees are planted on the lodge roofs. Aerial and analysis layers disable the illustrative ground details. Re-enabling a seasonal fusion and terrain restores them.
+- Steps: try Lift station, Quicksilver, Overview and Top-down. Select the terminal and choose See on ski map. Open Silverthorne and return via Explore the Peak 9 forest in 3D.
+- Expect: the terminal, cables, towers and carpets are distinct from the ski lines. The map opens Quicksilver SuperChair. The return trip shows the winter Quicksilver view with ski lines.
+- Steps: expand, zoom, reset and collapse the scene; check desktop, phone and desktop again. Repeat close views on a touch viewport and with reduced motion.
+- Expect: the canvas and controls fit the viewport; the phone panel scrolls below the model. Reduced motion skips camera flights.
 
 ## Swipe compare
 - Start: Swipe compare. Change both sources; drag divider, wheel zoom and pan.
