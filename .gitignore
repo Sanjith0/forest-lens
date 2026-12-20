@@ -1,4 +1,7 @@
-data/
+# Keep the raw processing cache out of Git, not the app's web/data/ assets.
+/data/
+__pycache__/
+*.pyc
 *.npy
 ref_esri.jpg
 diag.jpg
