@@ -1,0 +1,495 @@
+/* Five peaks workspace. Keep the map, the local plot and the imagery tools in one shell. */
+:root{
+  --head:68px; --ink:#162523;--atlas-bg:#101c19;--dock:#13211e;--faint:#95a59f;
+  --rule:rgba(205,231,220,.14);--sage:#b6eac8;--fog:#97aaa3;--light:#f5faf6;
+  --glass:rgba(250,252,251,.97);--map-shadow:0 2px 8px #10272d20,0 1px 2px #10272d18,0 0 0 1px #182c3315;
+  --inspector:clamp(346px,26.5vw,395px);
+}
+[hidden],#scene canvas[hidden]{display:none!important}
+button,select,a,input{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[tabindex="0"]:focus-visible{
+  outline:2px solid #65abea;outline-offset:2px;z-index:5
+}
+.stage:focus,.ski-scroll:focus{outline:none}
+.skip{position:fixed;top:-100px;left:10px;padding:12px 20px;z-index:99;background:white;color:var(--ink);border-radius:6px}
+.skip:focus{top:6px}
+.top{height:var(--head);position:relative;gap:clamp(10px,2.1vw,40px);padding:0 clamp(15px,1.6vw,30px);background:#0f1a18;justify-content:space-between;border-color:var(--rule);z-index:3}
+.brand{color:var(--sage);gap:11px;flex-shrink:0}.brand>div{min-width:0}
+.brand .title{font-size:22px;letter-spacing:-.045em;font-weight:500;line-height:1.1;color:white;white-space:nowrap}
+.brand .sub{font-size:12px;letter-spacing:.005em;color:#a6bab2;max-width:min(26vw,350px);margin-top:1px}
+.modes{gap:3px;background:none;padding:0;border:0;align-items:center;border-radius:0;margin:0}
+.mode{border-radius:7px;display:flex;align-items:center;gap:8px;font-weight:500;font-size:14px;letter-spacing:-.01em;
+  padding:0 clamp(10px,1.05vw,20px);height:38px;color:#bacac4;transition:background .15s ease,color .15s ease}
+.mode:hover{background:#ffffff0d;color:white}
+.mode.on{background:#294039;color:#d1f4dc;box-shadow:none}
+.short-mode{display:none}
+[data-icon]{display:inline-flex;align-items:center;justify-content:center;font-style:normal;line-height:1;flex-shrink:0}
+[data-icon] svg,button svg,a svg{display:block;flex:none}
+.mode [data-icon] svg{width:17px;height:17px}
+.kpis{gap:14px;margin:0}.kpi span{font-size:11.5px;white-space:nowrap}
+body:not([data-mode=ski]) .brand{flex-shrink:1}
+.brand>svg,.modes,.kpis{flex-shrink:0}
+body[data-mode=ski] #localAddress,body:not([data-mode=ski]) #locationName{display:none}
+body[data-mode=ski] .kpis,body:not([data-mode=ski]) #skiActions{display:none}
+#skiActions{display:flex;align-items:center;gap:18px;flex:none;font-size:14px;font-weight:500}
+.action-map,.status-out{display:flex;align-items:center;gap:8px;font-size:inherit;text-decoration:none;color:#eef4f1;white-space:nowrap}
+.action-map{background:transparent;border:1px solid #ffffff42;height:37px;border-radius:7px;padding:0 14px;transition:background .18s ease}
+.action-map:hover{background:#fff1}.action-map svg{width:16px;height:16px}
+.status-out{gap:3px;color:var(--sage)}
+.status-out:hover,.ski-panel a:hover,dialog a:hover{text-decoration:underline;text-underline-offset:3px}
+.layout{height:calc(100dvh - var(--head));grid-template-columns:minmax(0,1fr) var(--panel);grid-template-rows:minmax(0,1fr)}
+body:not([data-mode=scene]) .layout{grid-template-columns:minmax(0,1fr)}
+body:not([data-mode=scene]) #panel,body[data-mode=ski] #loading,
+body:not([data-mode=scene]):not([data-mode=compare]) .attrib{display:none}
+#stage{width:100%;min-height:0;height:auto}
+#ski.on{display:grid;grid-template-columns:minmax(0,1fr) var(--inspector);grid-template-rows:minmax(0,1fr)}
+#ski.on.full-map{display:block}#ski.full-map .ski-panel{display:none}
+#ski.full-map .mountain{height:100%;width:100%}
+.ski-panel button,.mountain button,dialog button,.attrib button{border:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:inherit}
+.mountain{position:relative;min-width:0;overflow:hidden;background:#c9d8df;isolation:isolate;color:var(--ink);user-select:none;-webkit-user-select:none}
+#mapCanvas{height:100%;width:100%;position:absolute;inset:0;display:block;cursor:grab;touch-action:none}
+#mapCanvas:focus-visible{outline-offset:-3px;outline-color:#3c986b;z-index:0}
+#mapCanvas.panning{cursor:grabbing!important}
+.mountain:after{content:'';position:absolute;bottom:0;left:0;right:0;height:80px;background:linear-gradient(transparent,#13272442);pointer-events:none;z-index:0}
+.mountain .map-box,#paperView .map-box{background:var(--glass);border-radius:9px;box-shadow:var(--map-shadow);color:var(--ink);font-size:14px;font-weight:500}
+.map-box button,.map-tops button,.map-right button{transition:color .16s ease,background .16s ease}
+.map-box button:hover,.map-tops .map-single:hover,.map-right .compass:hover{background:#e4eae7}
+.map-tops{position:absolute;top:18px;left:20px;right:20px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;z-index:3}
+.map-tops>*{pointer-events:auto}
+.map-edit,.peak-control,.season-switch{display:flex;align-items:stretch}
+.peak-control,.season-switch{padding:4px;gap:2px}
+.peak-control button,.season-switch button{border-radius:6px;height:36px;min-width:38px;padding:0 8px;letter-spacing:-.01em}
+.peak-control button{font-size:14px;font-variant-numeric:tabular-nums;font-weight:600}
+.peak-control button:first-child{padding:0 14px;font-weight:500}
+.map-box .active,.map-box .active:hover,.map-edit .map-single[aria-expanded=true]{background:#1d3631;color:white}
+.map-edit{gap:10px}.season-switch button{padding:0 12px}.season-switch svg{width:16px;height:16px}
+.map-single,.map-right button,.map-tools button{height:44px;width:44px}
+.map-single svg{width:20px;height:20px}
+.map-box.popover{position:absolute;right:20px;top:71px;padding:12px 16px;width:245px;z-index:6;font-weight:400;max-height:calc(100% - 84px);overflow:auto}
+.popover label,.popup-title,.open-plot{display:flex;align-items:center;gap:10px}
+.popup-title{justify-content:space-between;margin-bottom:5px}
+.popup-title h3{font-weight:600;font-size:16px}.popup-title button{width:28px;height:28px;border-radius:5px}
+.popover label{min-height:36px;cursor:pointer}
+.popover label input,.cmp-toggle input,.plot-control input{accent-color:#25694e;width:16px;height:16px}
+.popover .open-plot{width:100%;padding:12px 0 2px;margin-top:8px;border-top:1px solid #1d363123;color:#1a5441;font-weight:500}
+.popover .open-plot svg:last-child{width:15px}
+.map-right{position:absolute;right:20px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:2}
+.map-right .compass{border-radius:50%;width:44px;height:44px}
+.compass span{position:relative;width:30px;height:30px;transition:transform .35s ease;display:flex;align-items:center;flex-direction:column;gap:0}
+.compass b{font-size:10px;line-height:12px;font-weight:600}
+.compass svg{width:18px;height:18px}
+.map-tools{display:flex;flex-direction:column;overflow:hidden}
+.map-tools button{border-bottom:1px solid #1528271f}
+.map-tools button:last-child{border:0}
+.map-tools button svg{width:19px;height:19px}
+#projection{font-size:14px;font-weight:600;letter-spacing:.015em}
+.map-legend{position:absolute;left:20px;bottom:39px;display:flex;align-items:stretch;padding:3px 5px;z-index:2;max-width:calc(100% - 90px)}
+.map-legend button{min-height:34px;border-radius:5px;gap:7px;font-size:12px;padding:0 9px;white-space:nowrap}
+.map-legend button[aria-pressed=true]{background:#d8e9de;box-shadow:inset 0 0 0 1px #51766755}
+.map-legend button:nth-last-child(2){margin-left:3px;position:relative}
+.map-legend button:nth-last-child(2):before{position:absolute;top:8px;bottom:8px;left:-2px;content:'';border-left:1px solid #25322c39}
+.grade-symbol{display:inline-flex;align-items:center;justify-content:center;min-width:12px;line-height:1;gap:2.8px;flex:none}
+.grade-symbol i{display:block;width:11px;height:11px;background:#171f21}
+.g-Green i{border-radius:50%;background:#098850}
+.g-Blue i{background:#166fc8}
+.g-Black i,.g-DoubleBlack i{width:9px;height:9px;transform:rotate(45deg);background:#131b1e}
+.g-DoubleBlack i{width:8px;height:8px}.g-DoubleBlack{gap:3px}
+.g-Extreme{font-size:10px;border-radius:3px;color:white;background:#9f3325;min-width:18px;height:14px;font-weight:600;letter-spacing:-.02em}
+.g-TerrainPark i{background:#e97920;border-radius:2px}
+.lift-mark,.hike-mark{display:inline-block;position:relative;width:18px;height:2px;flex:none}
+.lift-mark{background:#d5382f}
+.lift-mark:before,.lift-mark:after{content:'';width:5px;height:5px;border-radius:50%;position:absolute;top:-1.5px;left:0;background:#d5382f}
+.lift-mark:after{left:auto;right:0}
+.hike-mark{border-top:2px dotted #8d530c}
+.map-scale{position:absolute;right:22px;bottom:42px;color:white;font:11px var(--mono);text-align:center;z-index:2;text-shadow:0 1px 2px #000,0 0 2px #000}
+.map-scale:after{content:'';border:2px solid white;border-top:0;box-shadow:0 2px 2px #0d1614a6;display:block;margin-top:2px;height:4px}
+#mapCredit{position:absolute;left:0;bottom:0;padding:5px 9px;max-width:100%;font-size:10.5px;font-weight:400;line-height:1.28;background:rgba(12,28,30,.83);color:#e5edea;letter-spacing:.002em;z-index:3;border-top-right-radius:5px;text-align:left}
+#mapCredit:hover{color:white;background:#132623}#mapCredit svg{width:13px;height:13px}.compact-credit{display:none}
+.map-wait,.map-pop,.map-keys button{color:var(--light);background:#162b2a;border-radius:6px;box-shadow:var(--map-shadow);font-size:13px}
+.map-wait{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);padding:10px 15px;z-index:4;text-align:center}
+.map-wait button{text-decoration:underline}
+.map-pop{position:absolute;z-index:5;pointer-events:none;padding:9px 12px;min-width:110px;box-shadow:0 3px 12px #0003}
+.map-pop b{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.map-pop small{display:block;color:#b4c7c1;font-size:12px;margin-top:2px}
+.map-pop .grade-symbol{background:#edf5f1;border-radius:3px;min-width:23px;height:19px}.map-pop .g-Extreme{background:#a44031}
+.map-keys{position:absolute;inset:0;pointer-events:none;z-index:1}
+.map-keys button{position:absolute;top:0;left:0;pointer-events:auto;flex-direction:column;transition:background .15s ease;gap:1px;will-change:transform;box-shadow:0 2px 6px #08161926,0 0 0 1px #0f1b1921;line-height:1.12}
+.map-keys .summit{background:#142a2af5;width:88px;height:40px;font-size:14px;font-weight:600;letter-spacing:.005em;box-shadow:0 2px 7px #0b1c2147,0 0 0 1px #f8ffff40}
+.summit span{display:flex;gap:5px;align-items:center}.summit span svg{color:#c6eed9}
+.summit small{display:block;font-size:10.5px;color:#d3dfdb;font-family:var(--mono);font-weight:400;letter-spacing:0}
+.map-keys button.summit:hover,.map-keys button.summit.chosen{background:#244f46}
+.map-keys button.base-label,.map-keys .plot-marker{display:flex;align-items:center;justify-content:flex-start;padding:5px 8px;gap:4px;flex-direction:row;white-space:nowrap;font-weight:600;font-size:12px;letter-spacing:-.005em;background:#fff;color:#1b2d2a;border-radius:4px;line-height:1.25}
+.map-keys button.base-label:hover{background:#dbf6ec}.map-keys .plot-marker{background:#102d27;color:#d6ffde}
+/* Measure the intrinsic label sizes even when the collision pass has
+   suppressed them. Leader lines are drawn to the geographic anchors. */
+.map-keys button[hidden]{display:flex!important;visibility:hidden;pointer-events:none}
+/* Trail index */
+.ski-panel{min-width:0;min-height:0;background:var(--dock);color:var(--light);display:flex;flex-direction:column;--space:23px;border-left:1px solid #162820;overflow:hidden;z-index:1}
+.ski-panel a,dialog a{color:var(--sage);text-decoration:none;display:inline-flex;align-items:center;gap:3px}
+.ski-panel p,#sourcesBody p{line-height:1.5;font-size:14px;color:#bdcec8}
+#discoverBar{flex:none}
+.ski-heading{padding:25px var(--space) 19px;display:flex;align-items:center;justify-content:space-between}
+.ski-heading h2,.detail h2,.dialog-head h2,.guide-body h3{font-family:var(--display);font-weight:500;letter-spacing:-.04em;line-height:1.14}
+.ski-heading h2{font-size:30px}
+.ski-heading p{font-size:13px;margin:5px 0 0;color:#aabdb5}
+.ski-panel .quiet-icon,.ski-panel #dismissDetail{width:32px;height:32px;border-radius:6px;color:#a9c2b7;margin-right:-6px}
+.quiet-icon:hover,#detailBar button:hover,.ski-panel .routes-toggle:hover,.ski-search button:hover,.dialog-close:hover{color:white;background:#ffffff10}
+.ski-search{display:flex;align-items:center;gap:10px;padding:0 12px;margin:0 var(--space);border:1px solid #ffffff30;background:#0e1a17;border-radius:8px;color:#adbfba;transition:border-color .15s ease}
+.ski-search:focus-within{border-color:#8dbda8}
+.ski-search input{height:42px;background:none;color:#fff;border:0;padding:0;min-width:0;flex:1;outline:none;font-size:14px;line-height:1}
+.ski-search input::placeholder{color:#a4b5af;opacity:1}
+.ski-search input:focus-visible{outline:none}
+.ski-search kbd{height:21px;width:19px;display:grid;place-items:center;font:12px var(--mono);border-radius:4px;color:#a4b8af;background:#ffffff09;border:1px solid #ffffff2e}
+.ski-search button{width:26px;height:26px;border-radius:6px;margin-right:-4px}
+#guideTabs{display:flex;gap:clamp(16px,1.8vw,30px);padding:0 var(--space);box-shadow:inset 0 -1px 0 var(--rule);height:54px}
+#guideTabs button{position:relative;font-size:14px;padding:8px 0 0;color:#a6b8b0;font-weight:500;white-space:nowrap;letter-spacing:-.005em}
+#guideTabs button:hover{color:var(--light)}
+#guideTabs button[aria-pressed=true]{color:var(--sage)}
+#guideTabs button[aria-pressed=true]:after{content:'';height:2px;width:100%;background:var(--sage);border-radius:3px 3px 0 0;position:absolute;bottom:0;left:0}
+#filterBar{display:flex;align-items:center;gap:8px;padding:14px var(--space) 12px;min-height:55px}
+.select-shell,.ski-panel .routes-toggle{background:#ffffff06;border:1px solid #ffffff2b;display:flex;align-items:center;border-radius:6px;font-size:13px;font-weight:500;line-height:1;color:#d8e6e0;position:relative}
+.select-shell select{border:0;appearance:none;-webkit-appearance:none;background:none;outline:none;height:32px;padding:0 27px 0 10px;cursor:pointer;field-sizing:content;max-width:139px}
+.select-shell:focus-within{outline:2px solid #75afea;outline-offset:2px}
+.select-shell svg{position:absolute;right:8px;pointer-events:none;color:#aebfb6}
+.select-shell option{background:#172924;color:#eef5f0}
+.select-shell:hover{border-color:#ffffff52}
+.ski-panel .routes-toggle{height:34px;padding:0 11px;gap:7px}
+.routes-toggle svg{color:#baddcc}.tally{font-size:12px;white-space:nowrap;color:var(--fog);margin-left:auto}
+.ski-scroll,#sourcesBody,.panel,#ranking,#seasons{scrollbar-width:thin;scrollbar-color:#829e914d transparent}
+.ski-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 var(--space) 15px;overscroll-behavior:contain}
+.ski-scroll .route-item,.ski-scroll .guide-pick,.ski-scroll .step{display:flex;align-items:center;justify-content:flex-start;text-align:left;width:100%;gap:12px;padding:13px 0;border-bottom:1px solid var(--rule);transition:background .16s ease}
+.ski-scroll .route-item{min-height:69px;position:relative}
+.ski-scroll .route-item:last-of-type{border-bottom-color:transparent}
+.ski-scroll .route-item:hover,.ski-scroll .step:hover,.ski-scroll .guide-pick:hover{background:#c5ebcc0a;box-shadow:10px 0 0 #c5ebcc0a,-10px 0 0 #c5ebcc0a}
+.route-copy,.step>span:nth-child(2){flex:1;min-width:0}
+.route-item b,.guide-pick b,.step b{display:block;font-size:15px;font-weight:500;line-height:1.3;letter-spacing:-.01em}
+.route-item small,.guide-pick small,.step small{display:block;font-size:12.5px;line-height:1.36;color:#a9bcb4;margin-top:3px}
+.badge,.step-symbol{width:32px;height:32px;border-radius:7px;background:#eff3ef;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:#17362b}
+.badge .grade-symbol i,.step-symbol .grade-symbol i{width:13px;height:13px}
+.badge .g-Black i,.step-symbol .g-Black i{width:11px;height:11px}
+.badge .g-DoubleBlack i,.step-symbol .g-DoubleBlack i{width:8.5px;height:8.5px}
+.connect-badge,.type-gate,.type-hike,.type-lift{background:#ffffff0b;border:1px solid var(--rule);color:#d3e5db}.type-lift{color:#f6a696}
+.type-hike{color:#f2ca86}
+.route-item>svg:last-child,.guide-pick>svg:last-child,.step>svg:last-child{color:#94aba1;transition:transform .15s ease}
+.route-item:hover>svg:last-child,.guide-pick:hover>svg:last-child,.step:hover>svg:last-child{transform:translateX(2px);color:white}
+.route-spark{margin-right:-5px;color:#a3c3b3;opacity:.87}
+.ski-scroll .feature-item{min-height:61px;padding:10px 0;gap:10px}
+.feature-item b{font-size:14.5px}
+.route-len{font-size:11.75px;font-variant-numeric:tabular-nums;color:#b3c8be;white-space:nowrap}
+.ski-scroll .brief{margin:4px 0 8px;font-size:13px;color:#b7cac1}
+.ski-panel .text-go,.ski-panel .plot-link,.ski-panel .primary-go{width:100%;padding:12px;border-radius:7px;font-size:14px;line-height:1.3;font-weight:500;margin:10px 0 3px;gap:7px;color:var(--sage)}
+.ski-panel .primary-go{background:#bce8c9;color:#13251d}
+.ski-panel .primary-go:hover{background:#ceeed6}
+.ski-panel .text-go:hover,.ski-panel .plot-link:hover{background:#9bd3b31b}
+.ski-panel .plot-link{justify-content:flex-start;text-align:left;background:#a8ebbc0d;border:1px solid #b2e7c035;font-weight:500;font-size:13.5px;padding:12px}
+.plot-link span{flex:1}
+.ski-foot{border-top:1px solid var(--rule);padding:13px var(--space);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#a6b8b0;background:#101c19;z-index:2}
+.ski-foot a{font-size:12.5px;font-weight:500;gap:1px}
+.ski-foot a svg{width:15px;height:15px}
+.no-results{padding:24px 0;border-bottom:1px solid var(--rule)}
+.no-results h3{font-size:17px;font-weight:500;margin:0 0 6px}
+.no-results button{color:var(--sage);margin-top:15px;font-weight:500;font-size:14px}
+.guide-intro,.guide-body,.guide-links{padding-top:18px}
+.guide-pick>span:nth-child(2){flex:1}
+.guide-list .guide-pick{padding:16px 0;gap:14px}
+.guide-pick b{font-size:16px}
+.guide-pick small:last-child{color:#90a69b}
+.peak-art{width:66px;height:61px;border-radius:6px;display:flex;justify-content:flex-start;align-items:flex-end;padding:5px 8px;color:white;font-size:21px;line-height:1;background-image:linear-gradient(transparent 30%,#0e2223aa),url(resort/winter-preview.webp);background-size:auto,500px auto;box-shadow:inset 0 0 0 1px #fff2}
+.peak-10{background-position:0,22% 36%}.peak-9{background-position:0,34% 52%}.peak-8{background-position:0,54% 41%}.peak-7{background-position:0,62% 57%}.peak-6{background-position:0,78% 43%}
+.inline-source{padding:0 0 12px;text-align:center;font-size:12px}
+.guide-body .text-back{color:var(--sage);font-size:13px;margin:0 0 16px}
+.guide-body h3{font-size:24px;margin:0 0 9px}
+.guide-mobile-meta{display:none}
+.guide-body article{padding:0 0 19px}
+.guide-body article h4{display:flex;gap:7px;align-items:center;font-size:16px;font-weight:500;margin-bottom:5px}
+.guide-body article h4 svg{color:var(--sage)}
+.feature-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.feature-chips button{background:#ecfff20c;border:1px solid #ffffff1e;padding:6px 9px;border-radius:5px;font-size:12.5px;min-height:31px;gap:7px}
+.feature-chips button>svg{color:#ffb2a7}
+.feature-chips button:hover{border-color:#ffffff61;background:#e4fff11a}
+.feature-chips .grade-symbol,.detail-kind .grade-symbol{width:19px;height:16px;background:#edf4ef;border-radius:3px;padding:2px 4px}
+.feature-chips .grade-symbol i,.detail-kind .grade-symbol i{height:9px;width:9px}
+.feature-chips .g-DoubleBlack i,.detail-kind .g-DoubleBlack i{height:6px;width:6px}
+.feature-chips .g-Extreme,.detail-kind .g-Extreme{background:#ae4738}
+.block-title{font-size:11.5px;line-height:1.25;color:#a5beb1;letter-spacing:.085em;text-transform:uppercase;font-weight:500;padding:21px 0 14px;border-top:1px solid var(--rule);margin-top:19px}
+.guide-body article+.block-title{margin-top:4px}
+.guide-body .text-go,.detail .text-go{margin:2px 0 11px}
+/* Details and terrain profile */
+#detailBar{display:flex;padding:11px var(--space);align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule)}
+#detailBar #backResults{justify-content:flex-start;gap:9px;color:#c5daca;border-radius:6px;padding:8px 5px;margin-left:-5px;font-size:14px}
+.detail{padding:19px 0 4px}.detail h2{font-size:28px;margin:5px 0 9px}
+.detail-chapter,.metric-head,.profile-meta,.subhead{display:flex;justify-content:space-between;align-items:center}
+.detail-chapter{font-size:13px;font-weight:500;color:#b0c5ba}
+.detail-chapter .units{color:#c6d5cd;font-size:12px;letter-spacing:.01em;padding:3px 0}
+.units:hover,.metric-head button:hover{color:white}
+.detail-kind{display:flex;gap:6px;align-items:center;color:#b3c4bb;font-size:13px}
+.detail-kind b{color:#dbe6e0;font-weight:500}
+.detail-kind{flex-wrap:wrap}
+.lift-specs{margin-top:14px;padding:11px 0 12px;border-block:1px solid var(--rule);display:grid;gap:8px}
+.lift-specs div{display:flex;gap:8px;align-items:center;justify-content:space-between;color:#c4d7ce;font-size:13px}
+.lift-specs b{font-weight:500;color:var(--light)}
+.lift-specs a{font-size:12px;justify-self:start}
+.lift-specs .lift-levels{display:flex;align-items:center;gap:8px;background:#edf4f0;padding:6px 9px;border-radius:4px}
+.detail-intro p{margin-top:13px}
+.waypoints{margin-top:17px;border:1px solid #ffffff20;border-radius:8px;padding:0 11px;background:#0e19174d}
+.waypoints .step{padding:11px 0;position:relative}
+.waypoints .step:last-child{border-bottom:0}
+.waypoints .step b{font-size:14px}.step small{margin-top:2px}
+.metric-head{padding:15px 0 7px;font-size:12px;color:#b6c9c1}
+.metric-head button{width:24px;height:24px;color:#acc5b9}
+.measure{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:6px 0 17px}
+.measure b,.measure span{display:block}
+.measure b{font-family:var(--mono);font-size:15px;font-weight:500;margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:-.04em;white-space:nowrap}
+.measure span{font-size:12px;color:#a8bbb3}
+.profile{border-top:1px solid var(--rule);padding:14px 0 8px}
+.subhead h4{font-weight:500;font-size:15px}
+.profile #playProfile{font-size:12.5px;color:var(--sage);padding:4px 0}
+.profile-meta{font-family:var(--mono);font-size:11px;color:#acc1b8;line-height:1.65;margin-top:3px}
+#hoverElev{color:var(--sage)}
+.profile-area{position:relative;width:100%;height:83px;color:var(--sage);margin-top:3px}
+.profile-area svg{width:100%;height:100%;display:block}
+.profile-area input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:crosshair;touch-action:pan-y}
+.profile-area:focus-within{outline:1px solid #b5d9c4;border-radius:3px}
+#elevCursor{position:absolute;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;background:#daffe0;border:2px solid #32654a;pointer-events:none}
+.profile p{color:#a4bab0;font-size:12px;margin-top:5px}
+.detail .geometry-note{padding:9px 12px;background:#fff1d509;color:#d0d8ce;border-left:2px solid #e3ca8e;border-radius:0 4px 4px 0;font-size:12.5px;line-height:1.48;margin:10px 0}
+.detail .block-title{padding-bottom:2px}
+/* Illustration and data dialogs */
+dialog{color:var(--light);background:var(--dock);border:1px solid #ffffff2a;border-radius:13px;box-shadow:0 16px 80px #00171145;margin:auto;padding:0;max-width:calc(100vw - 42px);max-height:calc(100dvh - 42px);overscroll-behavior:contain}
+dialog::backdrop{background:rgba(6,20,17,.67);backdrop-filter:blur(5px)}
+dialog[open]{display:flex;flex-direction:column}
+.dialog-head,.dialog-foot{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;gap:16px}
+.dialog-head{border-bottom:1px solid var(--rule)}
+.dialog-head h2{font-size:23px;white-space:nowrap}
+.dialog-close{height:36px;width:36px;border-radius:6px}
+#dataNotes{width:540px}
+#sourcesBody{padding:3px 22px 18px;overflow:auto}
+#sourcesBody h3{font-weight:500;margin:17px 0 6px;font-size:17px}
+#sourcesBody p{margin-bottom:10px}
+#sourcesBody a{display:inline;line-height:inherit}
+#sourcesBody a svg{display:inline-block;vertical-align:-.13em;margin:0 2px}
+#sourcesBody .date-list{font-size:12px;line-height:1.8;font-family:var(--mono)}
+#paperMap{width:95vw;height:93dvh}
+.paper-tabs{display:flex;gap:3px;align-items:center;padding:3px;background:#0b1714;border-radius:7px;font-size:14px}
+.paper-tabs button{padding:8px 15px;border-radius:5px;color:#b6c6c0}
+.paper-tabs button[aria-pressed=true]{background:#284039;color:white}
+#paperView{flex:1;position:relative;overflow:hidden;background:#0e1716;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#paperView:active{cursor:grabbing}
+#paperView .map-tools{position:absolute;top:15px;right:15px;cursor:default}
+#paperImage{position:absolute;top:0;left:0;pointer-events:none;max-width:none;transform-origin:top left;will-change:transform}
+.dialog-foot{font-size:13px;color:#b3c7bf;line-height:1.4}
+.dialog-foot a{white-space:nowrap}
+/* Local forest / swipe overlay */
+.plot-control{display:flex;align-items:center;gap:7px;position:absolute;top:16px;left:16px;background:#11211ef2;border:1px solid #ffffff3b;border-radius:7px;padding:10px 13px;z-index:2;font-size:14px;cursor:pointer}
+.plot-control [data-icon]{color:var(--sage)}
+.plot-control input,.cmp-toggle input{accent-color:#9ed7ad}
+#scene .overlay-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.tree-card{top:67px;z-index:3}
+.overlay-legend{z-index:2}
+.plot-key{border-top:1px solid #fff3;margin-top:7px;padding-top:6px!important}
+.plot-key i:nth-child(2){margin-left:12px}
+.attrib{pointer-events:auto;color:#b9c9c2;z-index:3;text-overflow:clip}
+.attrib button{text-align:left;display:flex;max-width:100%;text-overflow:ellipsis}
+.attrib button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.attrib button svg{width:13px;height:13px}
+.cmp-wrap{touch-action:none}
+.cmp-toggle{white-space:nowrap;cursor:pointer;color:#ecf5f0!important}
+.cmp-tag{max-width:46%;line-height:1.4;pointer-events:none}
+.rank-wrap{margin-inline:auto}.legend-inline{flex-wrap:wrap}
+#timeline,#pheno{height:260px}#pheno{height:200px}
+.stile,.bcard{touch-action:pan-y}
+@media(min-width:1650px){.top{gap:46px}.mode{padding-inline:18px}.map-legend button{font-size:13px}.map-keys .summit{font-size:14px}}
+@media(min-width:861px) and (max-width:1560px){
+  body:not([data-mode=ski]) .mode [data-icon]{display:none}
+  body:not([data-mode=ski]) .top{gap:15px}
+  body:not([data-mode=ski]) .mode{padding-inline:11px}
+  body:not([data-mode=ski]) .brand .sub{max-width:300px}
+}
+@media(min-width:861px) and (max-width:1370px){#localAddress .street{display:none}}
+@media(max-width:1250px){
+  #skiActions{gap:14px}.mode{font-size:13.5px;gap:6px;padding-inline:10px}
+  .brand .sub{max-width:190px}
+  .top{gap:14px;padding-inline:18px}
+  .kpis{gap:11px}.kpi span{font-size:11px}
+  body:not([data-mode=ski]) .brand .sub{max-width:170px}
+  .map-legend button{font-size:11.75px;padding-inline:7px;gap:5px}
+  #mapCredit{font-size:10px}
+  .ski-panel{--space:20px}
+}
+@media(max-width:1180px){
+  .wide-mode{display:none}.short-mode{display:inline}
+  .kpis .kpi:last-child{display:none}
+  .map-tops{top:14px;left:14px;right:14px}.map-right{right:14px}
+  .map-box.popover{right:14px;top:65px}
+  .map-legend{left:14px;bottom:40px;max-width:none}.map-scale{bottom:90px}
+  #mapCredit .long-credit{display:none}#mapCredit .compact-credit{display:inline}
+}
+@media(max-width:1060px){
+  .top{padding-inline:14px}.mode [data-icon]{display:none}
+  .kpis .kpi:nth-child(2){display:none}
+  .map-legend button{font-size:11px;padding:0 6px}
+  .season-switch button{padding:0 9px}.season-switch button span{display:none}
+  .map-tops{left:12px;right:12px}.peak-control button,.season-switch button{min-width:35px}
+  .map-legend{left:12px;bottom:33px}
+  .map-keys button.base-label{font-size:11.5px}
+}
+@media(max-width:940px){
+  .kpis{display:none}
+  body:not([data-mode=ski]) .brand .sub{max-width:40vw}
+  .mode{padding-inline:9px}
+  #skiActions{gap:8px;font-size:13px}.action-map{padding:0 10px}
+  .map-legend button{min-width:35px;justify-content:center}.legend-name{display:none}
+}
+@media(max-width:900px){
+  :root{--head:66px}
+  .top{flex-wrap:nowrap}
+  body[data-mode=scene] .layout{grid-template-columns:1fr;height:auto;grid-template-rows:60dvh auto}
+  .brand .title{font-size:20px}.brand{gap:7px}.brand>svg{width:29px;height:29px}
+  .modes{max-width:none;overflow:visible}.cmp-hint{display:none}
+  .cmp-bar select{max-width:180px}
+  .season-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:860px){
+  :root{--head:100px}
+  .top{display:grid;grid-template-columns:1fr auto;grid-template-rows:54px 46px;gap:0 10px;align-items:center;padding:0 16px}
+  .modes{grid-column:1/-1;grid-row:2;gap:4px;justify-content:space-between;overflow:visible;margin-bottom:5px}
+  .mode{flex:1;height:36px;padding-inline:10px;justify-content:center}
+  .mode [data-icon],body:not([data-mode=ski]) .mode [data-icon]{display:inline-flex}
+  .brand .sub{max-width:none}.brand .title{font-size:20px}
+  body:not([data-mode=ski]) .brand .sub{max-width:calc(100vw - 83px)}
+  #skiActions{gap:12px}
+  #ski.on{grid-template-columns:1fr;grid-template-rows:clamp(308px,45%,445px) minmax(0,1fr)}
+  .ski-panel{border:0;border-top:1px solid #11211e;--space:19px}
+  .ski-heading{display:none}
+  .guide-mobile-meta{display:block;color:#a9bcb3;margin:0 0 6px;font-size:12.5px}
+  #discoverBar{padding-top:14px}
+  .ski-search input{height:38px;font-size:16px}
+  #guideTabs{height:44px;justify-content:flex-start;gap:30px}
+  #guideTabs button{font-size:14px;padding-top:1px}
+  #filterBar{padding-top:10px;padding-bottom:6px;min-height:45px}
+  .ski-scroll .route-item{min-height:62px;padding:10px 0}
+  .ski-foot{padding-block:10px}
+  .map-legend{bottom:12px;left:14px;gap:2px;padding:2px 4px}
+  .map-legend button{min-height:31px;min-width:30px}
+  #mapCredit{left:auto;right:0;border-radius:4px 0 0 0;padding:4px 6px}
+  .map-scale{right:65px;bottom:24px}
+  .map-right{right:12px;top:53%;gap:6px}
+  .map-tools button,.map-right .compass,.map-single{width:37px;height:37px}
+  .map-right .compass{display:none}
+  .map-tops{top:10px}
+  .peak-control,.season-switch{padding:3px;gap:1px}
+  .peak-control button,.season-switch button{height:31px;min-width:33px;font-size:13px}
+  .map-box.popover{top:54px;max-height:calc(100% - 62px)}
+  .map-edit{gap:7px}
+  .map-keys .summit{font-size:12px;height:34px}
+  .summit small{font-size:10px}
+  #detailBar{padding-block:5px}
+  .detail{padding:11px 0}
+  .detail h2{font-size:25px}
+  .detail-intro p{margin-top:9px}
+  .waypoints{margin-top:10px}
+  .guide-body,.guide-intro{padding-top:14px}
+  .rank-wrap{padding:15px}
+}
+@media(max-width:625px){
+  .top{padding:0 12px}.modes{gap:1px}
+  .mode [data-icon],body:not([data-mode=ski]) .mode [data-icon]{display:none}
+  .mode,body:not([data-mode=ski]) .mode{font-size:13px;letter-spacing:-.015em;padding:0 6px;border-radius:6px}
+  .cmp-bar select{max-width:27vw}.cmp-bar{gap:5px;padding:0 8px}
+  .cmp-bar label{gap:5px;font-size:12px}
+  .rank-table th:nth-child(3),.rank-table td:nth-child(3),.rank-table th:nth-child(7),.rank-table td:nth-child(7),.rank-table th:nth-child(8),.rank-table td:nth-child(8),.rank-table th:last-child,.rank-table td:last-child{display:none}
+  .rank-table td,.rank-table th{padding:6px 4px;font-size:11.5px}
+  .best-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chart-card{padding:10px}
+  .legend-inline{gap:5px 9px}
+  .cmp-tag{font-size:11px;padding:5px 7px}
+  .cmp-tag.l{left:8px}.cmp-tag.r{right:8px}
+  .map-keys .summit{width:46px;height:21px;font-size:11px;font-weight:600;border-radius:4px}
+  .summit span{gap:0}.summit small,.summit span svg{display:none}
+  .map-keys button.base-label{padding:4px 5px;font-size:10.5px;gap:3px;border-radius:3px}
+  .base-label svg{width:11px;height:11px}
+  .ski-panel{--space:15px}
+  .map-legend{bottom:9px;left:10px;gap:0}
+  .map-legend button{min-width:30px}
+  .map-scale{right:8px;bottom:28px}
+  .ski-heading{display:none}
+  .map-tops{left:9px;right:9px}
+  .peak-control button:first-child{padding-inline:10px}
+  .peak-control button,.season-switch button{padding:0 5px;min-width:29px;font-size:12.5px}
+  .map-right{right:9px}
+  .map-tools button{width:34px;height:34px}
+  .map-tools button svg{width:17px;height:17px}
+  .map-edit .map-single{width:36px}
+  .status-out{font-size:12.5px}
+  .brand .sub{font-size:11px}
+  .brand .title{font-size:19px}
+  #skiActions{gap:10px}.action-map{gap:6px;height:33px}
+  .action-map svg{width:14px;height:14px}
+  .ski-scroll .route-item{min-height:60px;gap:11px}
+  .ski-scroll .feature-item{gap:9px}
+  .select-shell select{max-width:129px;font-size:12.5px}
+  .ski-search input{font-size:16px}
+  .ski-search kbd{display:none}
+  .ski-scroll .tally{font-size:11px}
+  #guideTabs{justify-content:space-around}
+  #filterBar{gap:6px}
+  .ski-panel .routes-toggle{height:32px}
+  .select-shell select{height:30px}
+  .overlay-legend{max-width:72%;font-size:11px}
+  .overlay-legend h4{font-size:11px}
+  .plot-control{top:10px;left:10px;padding:8px 10px}
+  .tree-card{top:55px;left:10px}
+  .cmp-toggle{display:flex;flex-direction:column;gap:1px!important}
+  .cmp-toggle span{font-size:10.5px}
+  .cmp-toggle input{width:15px;height:15px}
+  .cmp-wrap{height:100%}
+  #paperMap,#dataNotes{width:calc(100% - 18px);max-width:calc(100% - 18px);max-height:calc(100dvh - 20px);border-radius:9px}
+  .dialog-head{padding:10px 13px;gap:8px}.dialog-head h2{font-size:20px}
+  #paperMap .dialog-head{flex-wrap:wrap}.paper-tabs{order:3;width:100%}
+  .paper-tabs button{flex:1;font-size:13px}
+  .dialog-foot{font-size:12px;padding:11px}
+  #sourcesBody{padding:0 15px 10px}
+  #seasonGrid{gap:7px}#seasons{padding:13px}
+  .stile .lab{left:4px;top:4px;right:4px;font-size:10.5px;padding:4px 6px}
+  .bcard .sc{font-size:12px}
+}
+@media(max-width:390px){
+  .top{padding:0 9px}
+  .brand{gap:5px}.brand>svg{width:26px;height:26px}
+  .mode,body:not([data-mode=ski]) .mode{font-size:12.25px;padding:0 4px}
+  .peak-control button,.season-switch button{min-width:27px}
+  .peak-control button:first-child{padding-inline:7px}
+  .map-legend button{min-width:28px}
+  .action-map{padding-inline:8px}
+  #skiActions{gap:7px}
+  .map-scale{display:none}
+  .guide-pick small{font-size:12px}
+}
+@media(max-width:360px){
+  .brand .sub{display:none}.brand .title{font-size:18px}.status-out{font-size:11.5px}
+  .mode,body:not([data-mode=ski]) .mode{font-size:11.5px;padding-inline:3px}
+  .map-tops{left:6px;right:6px;gap:4px}
+  .peak-control button,.season-switch button{min-width:24px;font-size:12px}
+  .peak-control button:first-child{padding-inline:5px}
+  .map-legend button{min-width:24px;padding-inline:5px}
+  .map-edit{gap:4px}.map-edit button svg{width:15px;height:15px}
+  .map-edit .map-single{width:32px}
+  .map-legend{bottom:6px}
+  #guideTabs{gap:10px}.route-spark{width:40px}
+  .select-shell select{max-width:112px}.tally{font-size:11px}
+}
+@media(max-width:860px) and (max-height:765px){
+  #ski.on{grid-template-rows:minmax(284px,41%) minmax(350px,1fr)}
+  body[data-mode=ski] .layout{min-height:634px}
+  #discoverBar{padding-top:9px}
+  .ski-foot{padding-block:8px}
+}
+@media(min-width:861px) and (max-height:690px){
+  .ski-heading{padding:16px var(--space) 13px}.ski-heading h2{font-size:25px}
+  #guideTabs{height:45px}.map-legend{bottom:33px}
+  .map-tops{top:12px}.map-legend button{min-height:31px}
+  .layout{min-height:490px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}

@@ -3,40 +3,130 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Forest Lens · Peak 9, Breckenridge</title>
+<title>Forest Lens · Breckenridge</title>
+<meta name="description" content="Explore Breckenridge ski trails across five peaks, compare seasonal satellite passes and inspect the forest at the base of Peak 9.">
+<meta name="theme-color" content="#101b19">
+<link rel="icon" type="image/svg+xml" href="tree.svg">
+<link rel="preload" as="image" href="resort/winter-preview.webp" fetchpriority="high">
 <link rel="preconnect" href="https://api.fontshare.com">
 <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&f[]=zodiak@500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="resort.css">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.183.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.183.0/examples/jsm/"}}
 </script>
 </head>
-<body>
+<body data-mode="ski">
+<a class="skip" href="#stage">Skip to workspace</a>
 <header class="top">
   <div class="brand">
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2 5 13h4l-3 5h12l-3-5h4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 18v4" stroke="currentColor" stroke-width="1.6"/></svg>
+    <svg viewBox="0 0 36 36" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 26 14 7l5.1 8.7M18 26 28 10l6 10M8.5 26 20.8 4 32 26M3 30h29M17 26h-4l3-5h-2l5-8 5 8h-2l3 5h-4"/></svg>
     <div>
-      <div class="title">Forest Lens</div>
-      <div class="sub">Peak 9 Parking · 500 S Park Ave, Breckenridge CO</div>
+      <h1 class="title">Forest Lens</h1>
+      <div class="sub" id="locationName">Breckenridge, Colorado</div>
+      <div class="sub" id="localAddress" title="Peak 9 Parking · 500 South Park Avenue, Breckenridge, CO 80424">Peak 9 Parking · <span class="street">500 S Park Ave, </span>Breckenridge, CO</div>
     </div>
   </div>
-  <nav class="modes" role="tablist">
-    <button class="mode on" data-mode="scene">3D scene</button>
-    <button class="mode" data-mode="compare">Swipe compare</button>
-    <button class="mode" data-mode="seasons">Season matrix</button>
-    <button class="mode" data-mode="ranking">Best view ranking</button>
+  <nav class="modes" aria-label="Workspace">
+    <button class="mode on" data-mode="ski" aria-current="page"><i data-icon="route"></i>Ski routes</button>
+    <button class="mode" data-mode="scene"><i data-icon="box"></i>3D scene</button>
+    <button class="mode" data-mode="compare" aria-label="Swipe compare"><i data-icon="compare"></i><span class="wide-mode">Swipe compare</span><span class="short-mode">Compare</span></button>
+    <button class="mode" data-mode="seasons" aria-label="Season matrix"><i data-icon="seasons"></i><span class="wide-mode">Season matrix</span><span class="short-mode">Seasons</span></button>
+    <button class="mode" data-mode="ranking" aria-label="Best view ranking"><i data-icon="ranking"></i><span class="wide-mode">Best view ranking</span><span class="short-mode">Ranking</span></button>
   </nav>
   <div class="kpis" id="kpis"></div>
+  <div id="skiActions">
+    <button class="action-map" data-reference><i data-icon="fold"></i>Trail map</button>
+    <a class="status-out" href="https://www.breckenridge.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx" rel="noopener" target="_blank">Conditions<i data-icon="external"></i></a>
+  </div>
 </header>
 
 <main class="layout">
-  <section class="stage" id="stage">
-    <div id="scene" class="view on"></div>
+  <section class="stage" id="stage" tabindex="-1" aria-label="Forest Lens workspace">
+    <div id="ski" class="view on">
+      <div class="mountain" id="mountain">
+        <canvas id="mapCanvas" tabindex="0" role="img" aria-label="Breckenridge relief map, Peaks 10 through 6. Drag or use arrow keys to pan, plus and minus to zoom. Select trails from the directory for details."></canvas>
+        <div class="map-keys" id="summits"></div>
+        <div class="map-keys" id="baseMarkers"></div>
+        <div class="map-tops">
+          <div class="peak-control map-box" id="peakSwitch" role="group" aria-label="Select a peak">
+            <button data-peak="0" class="active" aria-pressed="true">All peaks</button>
+            <button data-peak="10" aria-label="Peak 10">10</button><button data-peak="9" aria-label="Peak 9">9</button>
+            <button data-peak="8" aria-label="Peak 8">8</button><button data-peak="7" aria-label="Peak 7">7</button>
+            <button data-peak="6" aria-label="Peak 6">6</button>
+          </div>
+          <div class="map-edit">
+            <div id="seasonsSwitch" role="group" aria-label="Map season" class="map-box season-switch">
+              <button data-season="winter" aria-pressed="true" class="active" aria-label="Winter imagery"><i data-icon="snow"></i><span>Winter</span></button>
+              <button data-season="summer" aria-pressed="false" aria-label="Summer imagery"><i data-icon="sun"></i><span>Summer</span></button>
+            </div>
+            <button class="map-box map-single" id="mapLayersBtn" aria-expanded="false" aria-controls="mapLayers" title="Map layers" aria-label="Map layers"><i data-icon="stack"></i></button>
+          </div>
+        </div>
+        <div class="map-box popover" id="mapLayers" hidden>
+          <div class="popup-title"><h3>Map layers</h3><button aria-label="Close map layers" id="closeLayers"><i data-icon="x"></i></button></div>
+          <label><input type="checkbox" data-layer="runs" checked> Ski trails &amp; bowls</label>
+          <label><input type="checkbox" data-layer="lifts" checked> Lifts &amp; gondola</label>
+          <label><input type="checkbox" data-layer="hikes" checked> Hike-to access</label>
+          <label><input type="checkbox" data-layer="labels" checked> Names &amp; landmarks</label>
+          <label><input type="checkbox" data-layer="plot"> Peak 9 forest plot</label>
+          <button class="open-plot" data-plot><i data-icon="box"></i>Explore Peak 9 in 3D<i data-icon="right"></i></button>
+        </div>
+        <div class="map-right">
+          <button id="compass" class="map-box compass" aria-label="Switch to north-up map" title="Switch to north-up map"><span><b>N</b><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="#16231f" d="M10 1 17 19 10 14 3 19Z"/><path fill="#778b85" d="M10 1V14L17 19Z"/></svg></span></button>
+          <div class="map-box map-tools">
+            <button id="zoomPlus" aria-label="Zoom in" title="Zoom in"><i data-icon="plus"></i></button>
+            <button id="zoomMinus" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button>
+            <button id="mapReset" aria-label="Reset map" title="Reset map"><i data-icon="fit"></i></button>
+          </div>
+          <div class="map-box map-tools">
+            <button id="projection" aria-label="Switch to top-down view" title="Switch to top-down view">2D</button>
+            <button id="expand" aria-label="Expand map" title="Expand map"><i data-icon="expand"></i></button>
+          </div>
+        </div>
+        <div class="map-pop" id="mapHover" hidden></div>
+        <div class="map-box map-legend" id="mapLegend" role="group" aria-label="Filter by trail difficulty"></div>
+        <div id="map-scale" class="map-scale"></div>
+        <button id="mapCredit" data-sources><i data-icon="info"></i><span class="compact-credit">Map credits</span><span class="long-credit">USGS 3DEP · NAIP · Sentinel-2 &nbsp; | &nbsp; Data from OpenSkiData / OpenSkiMap.org, © OpenStreetMap contributors (ODbL), Skimap.org, Who’s On First, © Mapterhorn</span></button>
+        <div class="map-wait" id="mapWait" role="status">Loading mountain relief…</div>
+      </div>
+      <aside class="ski-panel" id="skiPanel" aria-label="Trail explorer">
+        <div id="discoverBar">
+          <div class="ski-heading">
+            <div><h2 id="guideTitle">Breckenridge</h2><p id="guideMeta">5 peaks · 3 base areas</p></div>
+            <button data-sources class="quiet-icon" aria-label="About the map" title="About the map"><i data-icon="info"></i></button>
+          </div>
+          <div class="ski-search">
+            <i data-icon="search"></i>
+            <input id="routeSearch" aria-label="Search trails, lifts and gates" placeholder="Search trails, lifts and gates" autocomplete="off" type="text" spellcheck="false">
+            <kbd id="slash">/</kbd>
+            <button id="searchClear" aria-label="Clear search" hidden><i data-icon="x"></i></button>
+          </div>
+          <nav id="guideTabs" aria-label="Ski information">
+            <button data-tab="routes" aria-pressed="true">Routes</button>
+            <button data-tab="directory" aria-pressed="false">Trails &amp; lifts</button>
+            <button data-tab="guide" aria-pressed="false">Peak guide</button>
+          </nav>
+          <div id="filterBar"></div>
+        </div>
+        <div id="detailBar" hidden>
+          <button id="backResults"><i data-icon="back"></i><span>Routes</span></button>
+          <button id="dismissDetail" aria-label="Close details"><i data-icon="x"></i></button>
+        </div>
+        <div class="ski-scroll" id="skiContent" tabindex="-1"></div>
+        <footer class="ski-foot"><span>Planning map · Not live</span><a href="https://www.breckenridge.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx" target="_blank" rel="noopener">Check openings<i data-icon="external"></i></a></footer>
+      </aside>
+    </div>
+    <div id="scene" class="view">
+      <label class="plot-control"><input type="checkbox" id="lySki"><i data-icon="route"></i>Ski routes</label>
+      <canvas id="sceneRoutes" class="overlay-canvas" hidden></canvas>
+    </div>
     <div id="compare" class="view">
       <div class="cmp-bar">
         <label>Left <select id="cmpL"></select></label>
         <span class="cmp-hint">Drag the divider · scroll to zoom · drag to pan</span>
+        <label class="cmp-toggle" title="Overlay ski routes"><input type="checkbox" id="cmpSki"><span>Ski routes</span></label>
         <label>Right <select id="cmpR"></select></label>
       </div>
       <div class="cmp-wrap" id="cmpWrap">
@@ -76,8 +166,8 @@
       </div>
     </div>
 
-    <div class="overlay-legend" id="legend"></div>
-    <div class="attrib">LiDAR: USGS 3DEP CO Central Western 2016 · Imagery: USDA NAIP, Vantor via Esri World Imagery, ESA Copernicus Sentinel-2, USGS/NASA Landsat 8–9 · Read through Microsoft Planetary Computer</div>
+    <div class="overlay-legend" id="legend" hidden></div>
+    <div class="attrib"><button data-sources title="See imagery and map sources"><i data-icon="info"></i><span id="localAttribution">LiDAR: USGS 3DEP CO Central Western 2016 · Imagery: USDA NAIP, Vantor via Esri World Imagery, ESA Copernicus Sentinel-2, USGS/NASA Landsat 8–9 · Microsoft Planetary Computer</span></button></div>
     <div class="tree-card" id="treeCard" hidden></div>
     <div class="loading" id="loading"><div class="bar"><i id="loadBar"></i></div><span id="loadTxt">Loading LiDAR…</span></div>
   </section>
@@ -108,12 +198,35 @@
       <h3>Views</h3>
       <div class="chips" id="cams">
         <button data-c="overview">Overview</button><button data-c="lot">Peak 9 lot</button><button data-c="forest">Forest edge</button><button data-c="top">Top-down</button>
+        <button data-c="quicksilver">Quicksilver</button>
       </div>
       <label class="tog"><input type="checkbox" id="orbit"><span>Slow orbit</span></label>
     </div>
     <div class="psec" id="stats"></div>
   </aside>
 </main>
-<script type="module" src="app.js"></script>
+<dialog id="paperMap" aria-labelledby="paperTitle">
+  <div class="dialog-head">
+    <h2 id="paperTitle">Trail map</h2>
+    <div class="paper-tabs">
+      <button data-paper="winter-map" aria-pressed="true">Breck 2026–27</button><button data-paper="reference" aria-pressed="false">Your map</button>
+    </div>
+    <button class="dialog-close" aria-label="Close trail map" data-close><i data-icon="x"></i></button>
+  </div>
+  <div id="paperView" tabindex="0" aria-label="Illustrated trail map. Drag to pan and scroll to zoom.">
+    <img id="paperImage" alt="Breckenridge winter trail map showing five peaks, lifts, runs and base facilities" draggable="false">
+    <div class="map-box map-tools">
+      <button data-paper-zoom="1.45" aria-label="Zoom illustration in"><i data-icon="plus"></i></button>
+      <button data-paper-zoom="0.69" aria-label="Zoom illustration out"><i data-icon="minus"></i></button>
+      <button data-paper-zoom="0" aria-label="Fit illustration"><i data-icon="fit"></i></button>
+    </div>
+  </div>
+  <div class="dialog-foot"><span id="paperBy">Breckenridge Ski Resort · Winter 2026–27</span><a id="paperLink" href="https://www.breckenridge.com/the-mountain/about-the-mountain/trail-map.aspx" target="_blank" rel="noopener">Official PDF<i data-icon="external"></i></a></div>
+</dialog>
+<dialog id="dataNotes" aria-labelledby="dataTitle">
+  <div class="dialog-head"><h2 id="dataTitle">Map &amp; data sources</h2><button class="dialog-close" aria-label="Close sources" data-close><i data-icon="x"></i></button></div>
+  <div id="sourcesBody"></div>
+</dialog>
+<script type="module" src="main.js"></script>
 </body>
 </html>

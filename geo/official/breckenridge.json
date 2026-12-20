@@ -1,0 +1,2102 @@
+{
+  "sources": {
+    "terrain": "https://www.breckenridge.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+    "snow": "https://www.breckenridge.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx",
+    "progression": "https://www.breckenridge.com/the-mountain/about-the-mountain/base-areas-and-progression.aspx",
+    "maps": "https://www.breckenridge.com/the-mountain/about-the-mountain/trail-map.aspx",
+    "winterMap": "https://www.breckenridge.com/-/aemasset/digital-experience-assets-library/destination-resorts/breckenridge/mountain-operations/winter-2026-2027/20261103_BR_winter-trail_map_001.pdf"
+  },
+  "notes": "Static inventory only, retrieved 2026-12-19 from the public FR.TerrainStatusFeed on the terrain page. The area field uses the official group name. Peak is a normalized area grouping, not geographic coverage: Back Bowls (6-Chair) and T-Bar grouped with Peak 8 per the resort progression guide. Trail ratings come from the feed rather than progression examples. Unknown entries include access gates. No live operating, grooming, or safety information.",
+  "trails": [
+    {
+      "id": 13560,
+      "name": "Middle 4 O'Clock",
+      "area": "Back Bowls",
+      "peak": 8,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2327,
+      "name": "Upper 4 O'Clock",
+      "area": "Back Bowls",
+      "peak": 8,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2328,
+      "name": "Adios",
+      "area": "Back Bowls",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2329,
+      "name": "Amen",
+      "area": "Back Bowls",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 5878,
+      "name": "Boneyard",
+      "area": "Back Bowls",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2342,
+      "name": "Double Barrel",
+      "area": "Back Bowls",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2331,
+      "name": "Hombre",
+      "area": "Back Bowls",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2332,
+      "name": "Lobo",
+      "area": "Back Bowls",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2334,
+      "name": "No Name",
+      "area": "Back Bowls",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2335,
+      "name": "Psychopath",
+      "area": "Back Bowls",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2336,
+      "name": "Quandary",
+      "area": "Back Bowls",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 5849,
+      "name": "Snowbirds",
+      "area": "Back Bowls",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2337,
+      "name": "Solitude",
+      "area": "Back Bowls",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2338,
+      "name": "Too Much",
+      "area": "Back Bowls",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 13561,
+      "name": "Upper Psychopath",
+      "area": "Back Bowls",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2340,
+      "name": "Way Out",
+      "area": "Back Bowls",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2364,
+      "name": "Barton's Breezeway",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2365,
+      "name": "Bliss",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2366,
+      "name": "Daydream",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2367,
+      "name": "Deja Vu",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2368,
+      "name": "Delirium",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2369,
+      "name": "Elysian Fields",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2370,
+      "name": "Euphoria",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2372,
+      "name": "Lost Horizon",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2373,
+      "name": "Nirvana",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2374,
+      "name": "Reverie",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2375,
+      "name": "Intuition",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2376,
+      "name": "Wanderlust",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2377,
+      "name": "Xanadu",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 5859,
+      "name": "Behold",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2378,
+      "name": "Beyond Bowl",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5852,
+      "name": "Breathless",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5895,
+      "name": "Chi",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5862,
+      "name": "Contact",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5863,
+      "name": "E.S.P",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5858,
+      "name": "Echo",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5847,
+      "name": "Epiphany",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5857,
+      "name": "Felicity",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 13532,
+      "name": "Hike to",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5853,
+      "name": "Irie",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5856,
+      "name": "Rapture",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5913,
+      "name": "Respite",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5912,
+      "name": "Sanctuary",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5861,
+      "name": "Savor",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5854,
+      "name": "Sublime",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5860,
+      "name": "Whiff",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5865,
+      "name": "Whiskey River",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2384,
+      "name": "Wonderland",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5855,
+      "name": "Yugen",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 11462,
+      "name": "Serenity Bowl",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Extreme",
+      "type": "Skiing"
+    },
+    {
+      "id": 11463,
+      "name": "Six Senses",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Extreme",
+      "type": "Skiing"
+    },
+    {
+      "id": 5633,
+      "name": "South Col",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Extreme",
+      "type": "Skiing"
+    },
+    {
+      "id": 13528,
+      "name": "Beyond Bowl Gate",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13537,
+      "name": "Delirium Gate",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13538,
+      "name": "Euphoria Gate",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13530,
+      "name": "Intuition Gate",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13536,
+      "name": "Lower Serenity Bowl Gate",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13534,
+      "name": "Six Senses Gate",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13535,
+      "name": "South Col Gate",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13533,
+      "name": "Upper Serenity Bowl Gate",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13541,
+      "name": "Wanderlust Gate",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13539,
+      "name": "Whiskey River Gate",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13531,
+      "name": "Wonderland Gate",
+      "area": "Peak 6",
+      "peak": 6,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 2387,
+      "name": "Angel's Rest",
+      "area": "Peak 7",
+      "peak": 7,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2388,
+      "name": "Fort Mary B",
+      "area": "Peak 7",
+      "peak": 7,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 13557,
+      "name": "Lazy Seven",
+      "area": "Peak 7",
+      "peak": 7,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2389,
+      "name": "Lincoln Meadows",
+      "area": "Peak 7",
+      "peak": 7,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2390,
+      "name": "Monte Cristo",
+      "area": "Peak 7",
+      "peak": 7,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 5916,
+      "name": "Peak 6 Parkway",
+      "area": "Peak 7",
+      "peak": 7,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2391,
+      "name": "Pioneer",
+      "area": "Peak 7",
+      "peak": 7,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2392,
+      "name": "Swan City",
+      "area": "Peak 7",
+      "peak": 7,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2393,
+      "name": "Wirepatch",
+      "area": "Peak 7",
+      "peak": 7,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2394,
+      "name": "Lower Forget-Me-Not",
+      "area": "Peak 7",
+      "peak": 7,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2395,
+      "name": "Ore Bucket",
+      "area": "Peak 7",
+      "peak": 7,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 13542,
+      "name": "Ore Bucket Gate 1",
+      "area": "Peak 7",
+      "peak": 7,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13543,
+      "name": "Ore Bucket Gate 2",
+      "area": "Peak 7",
+      "peak": 7,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 2401,
+      "name": "Art's Bowl",
+      "area": "Peak 7 Alpine",
+      "peak": 7,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2402,
+      "name": "C.J.'s",
+      "area": "Peak 7 Alpine",
+      "peak": 7,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2403,
+      "name": "Debbie's Alley",
+      "area": "Peak 7 Alpine",
+      "peak": 7,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2404,
+      "name": "Magic Carpet",
+      "area": "Peak 7 Alpine",
+      "peak": 7,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5915,
+      "name": "Peak 7 Bowl",
+      "area": "Peak 7 Alpine",
+      "peak": 7,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2405,
+      "name": "The Dunes",
+      "area": "Peak 7 Alpine",
+      "peak": 7,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2406,
+      "name": "Vertigo",
+      "area": "Peak 7 Alpine",
+      "peak": 7,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2407,
+      "name": "Y-Chute",
+      "area": "Peak 7 Alpine",
+      "peak": 7,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 13545,
+      "name": "Deb's/Vert Gate",
+      "area": "Peak 7 Alpine",
+      "peak": 7,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13540,
+      "name": "Dunes Gate",
+      "area": "Peak 7 Alpine",
+      "peak": 7,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 2409,
+      "name": "Dyersville",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 5899,
+      "name": "Gondola Ski Back",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 2410,
+      "name": "Lower 4 O'Clock",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 5909,
+      "name": "Lowest 4 O'Clock",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 11266,
+      "name": "Park Lane",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 2411,
+      "name": "Powerline",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 2413,
+      "name": "Swinger",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 2414,
+      "name": "Trygve's",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 2415,
+      "name": "Twister",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 2421,
+      "name": "4 O'Clock",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2417,
+      "name": "Claimjumper",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 5896,
+      "name": "Columbine",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 6943,
+      "name": "Crescendo",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2419,
+      "name": "Crosscut",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2442,
+      "name": "Freeway",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 5905,
+      "name": "Lower Duke's Run",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2422,
+      "name": "Northstar",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2423,
+      "name": "Pathfinder",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2412,
+      "name": "Springmeier",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2426,
+      "name": "Boreas",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2427,
+      "name": "Callie's Alley",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2420,
+      "name": "Duke's Run",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2428,
+      "name": "Frosty's Freeway",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2429,
+      "name": "High Anxiety",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2431,
+      "name": "Little Johnny",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2432,
+      "name": "Lower Boneyard",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2430,
+      "name": "Lower Psychopath",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2433,
+      "name": "Rendezvous",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2434,
+      "name": "Rounders",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2435,
+      "name": "Spruce",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 5911,
+      "name": "Tunnel",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 13559,
+      "name": "Contest Bowl",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2436,
+      "name": "Goodbye Girl",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 13558,
+      "name": "Horseshoe Bowl",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5959,
+      "name": "Mach 1",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2438,
+      "name": "Southern Cross",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2439,
+      "name": "Tiger",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 11264,
+      "name": "Freeway Terrain Park",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "TerrainPark",
+      "type": "Skiing"
+    },
+    {
+      "id": 2443,
+      "name": "Toyota Banked Slalom",
+      "area": "Peak 8",
+      "peak": 8,
+      "difficulty": "TerrainPark",
+      "type": "Skiing"
+    },
+    {
+      "id": 5893,
+      "name": "9 Lives",
+      "area": "Peak 8 Imperial",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5897,
+      "name": "Easy Street",
+      "area": "Peak 8 Imperial",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2462,
+      "name": "George's Thumb",
+      "area": "Peak 8 Imperial",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2465,
+      "name": "Imperial Bowl",
+      "area": "Peak 8 Imperial",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2466,
+      "name": "Imperial Ridge",
+      "area": "Peak 8 Imperial",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5960,
+      "name": "Wacky's Chute",
+      "area": "Peak 8 Imperial",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2468,
+      "name": "Whale's Tail",
+      "area": "Peak 8 Imperial",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5910,
+      "name": "Zoot Chute",
+      "area": "Peak 8 Imperial",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2467,
+      "name": "Lake Chutes",
+      "area": "Peak 8 Imperial",
+      "peak": 8,
+      "difficulty": "Extreme",
+      "type": "Skiing"
+    },
+    {
+      "id": 2463,
+      "name": "Snow White",
+      "area": "Peak 8 Imperial",
+      "peak": 8,
+      "difficulty": "Extreme",
+      "type": "Skiing"
+    },
+    {
+      "id": 13549,
+      "name": "George's Gate",
+      "area": "Peak 8 Imperial",
+      "peak": 8,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13547,
+      "name": "Lake Chutes Gate",
+      "area": "Peak 8 Imperial",
+      "peak": 8,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13550,
+      "name": "North Bowl Gate",
+      "area": "Peak 8 Imperial",
+      "peak": 8,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13551,
+      "name": "Snow White Gate",
+      "area": "Peak 8 Imperial",
+      "peak": 8,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13548,
+      "name": "Summit Hike Gate",
+      "area": "Peak 8 Imperial",
+      "peak": 8,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13552,
+      "name": "Wayout Gate",
+      "area": "Peak 8 Imperial",
+      "peak": 8,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13546,
+      "name": "Whale's Tail Gate",
+      "area": "Peak 8 Imperial",
+      "peak": 8,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 2469,
+      "name": "A Lift Line",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 2470,
+      "name": "Eldorado",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 2471,
+      "name": "Frontier",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 5901,
+      "name": "King's Way",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 2472,
+      "name": "Lower American",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 5902,
+      "name": "Lower Bonanza",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 2473,
+      "name": "Lower Lehman",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 5907,
+      "name": "Lower Sawmill",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 5908,
+      "name": "Lower Sundown",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 2475,
+      "name": "Red Rover",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 2476,
+      "name": "Sawmill",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 2477,
+      "name": "Silverthorne",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 2478,
+      "name": "Snowflake",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 2479,
+      "name": "Sundown Access",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Green",
+      "type": "Skiing"
+    },
+    {
+      "id": 2480,
+      "name": "Bonanza",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2481,
+      "name": "Briar Rose",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2482,
+      "name": "Cashier",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2483,
+      "name": "Columbia",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2484,
+      "name": "Country Boy",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2485,
+      "name": "Gold King",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2486,
+      "name": "Little Burn",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 5903,
+      "name": "Lower Cashier",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 5906,
+      "name": "Lower Peerless",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 5961,
+      "name": "Peak 8 Transfer",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2487,
+      "name": "Sundown",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2488,
+      "name": "Upper Lehman",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Blue",
+      "type": "Skiing"
+    },
+    {
+      "id": 2489,
+      "name": "American",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2492,
+      "name": "Peerless",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2493,
+      "name": "Shock",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2494,
+      "name": "Sizzler",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2496,
+      "name": "Volunteer",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2497,
+      "name": "Devil's Crotch",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5898,
+      "name": "E-Lift Line",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5900,
+      "name": "Hades",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2499,
+      "name": "Inferno",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2491,
+      "name": "Mine Shaft",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2500,
+      "name": "Needle's Eye",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5914,
+      "name": "Purgatory",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5866,
+      "name": "The Back 9",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2501,
+      "name": "Tom's Baby",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2495,
+      "name": "Tom's Mom",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2502,
+      "name": "Twin Chutes",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2503,
+      "name": "Windows",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 11265,
+      "name": "American Park",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "TerrainPark",
+      "type": "Skiing"
+    },
+    {
+      "id": 11324,
+      "name": "Eldorado Terrain Park",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "TerrainPark",
+      "type": "Skiing"
+    },
+    {
+      "id": 13555,
+      "name": "South Side Gate 1",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13556,
+      "name": "South Side Gate 2",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13554,
+      "name": "The Back 9 Gate",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 13553,
+      "name": "Windows Gate",
+      "area": "Peak 9",
+      "peak": 9,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    },
+    {
+      "id": 2346,
+      "name": "Bronc",
+      "area": "Peak 10",
+      "peak": 10,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2347,
+      "name": "Centennial",
+      "area": "Peak 10",
+      "peak": 10,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2348,
+      "name": "Cimarron",
+      "area": "Peak 10",
+      "peak": 10,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2349,
+      "name": "Corsair",
+      "area": "Peak 10",
+      "peak": 10,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2350,
+      "name": "Crystal",
+      "area": "Peak 10",
+      "peak": 10,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2351,
+      "name": "Doublejack",
+      "area": "Peak 10",
+      "peak": 10,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2345,
+      "name": "Flapjack",
+      "area": "Peak 10",
+      "peak": 10,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2352,
+      "name": "Grits",
+      "area": "Peak 10",
+      "peak": 10,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2353,
+      "name": "Spitfire",
+      "area": "Peak 10",
+      "peak": 10,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2354,
+      "name": "The Burn",
+      "area": "Peak 10",
+      "peak": 10,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2356,
+      "name": "Blackhawk",
+      "area": "Peak 10",
+      "peak": 10,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2357,
+      "name": "Dark Rider",
+      "area": "Peak 10",
+      "peak": 10,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2358,
+      "name": "Elan",
+      "area": "Peak 10",
+      "peak": 10,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2359,
+      "name": "Mustang",
+      "area": "Peak 10",
+      "peak": 10,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2361,
+      "name": "Quiver",
+      "area": "Peak 10",
+      "peak": 10,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2362,
+      "name": "Trinity",
+      "area": "Peak 10",
+      "peak": 10,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 2515,
+      "name": "Alpine Alley",
+      "area": "T-Bar",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2516,
+      "name": "Forget-Me-Not",
+      "area": "T-Bar",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2517,
+      "name": "Pika",
+      "area": "T-Bar",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2518,
+      "name": "Ptarmigan",
+      "area": "T-Bar",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2519,
+      "name": "White Crown",
+      "area": "T-Bar",
+      "peak": 8,
+      "difficulty": "Black",
+      "type": "Skiing"
+    },
+    {
+      "id": 2464,
+      "name": "Boundary Chutes",
+      "area": "T-Bar",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5894,
+      "name": "Brill's Thrill",
+      "area": "T-Bar",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5867,
+      "name": "Cucumber Bowl",
+      "area": "T-Bar",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5870,
+      "name": "Eagle's Nest",
+      "area": "T-Bar",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5868,
+      "name": "Humbug",
+      "area": "T-Bar",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5875,
+      "name": "Joker",
+      "area": "T-Bar",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5877,
+      "name": "King",
+      "area": "T-Bar",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5869,
+      "name": "Lulu",
+      "area": "T-Bar",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5873,
+      "name": "Mule",
+      "area": "T-Bar",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5871,
+      "name": "Outlaw",
+      "area": "T-Bar",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5876,
+      "name": "Queen",
+      "area": "T-Bar",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5872,
+      "name": "Rustler",
+      "area": "T-Bar",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 5874,
+      "name": "Stampede",
+      "area": "T-Bar",
+      "peak": 8,
+      "difficulty": "DoubleBlack",
+      "type": "Skiing"
+    },
+    {
+      "id": 13544,
+      "name": "Boundary Chutes Gate",
+      "area": "T-Bar",
+      "peak": 8,
+      "difficulty": "Unknown",
+      "type": "Unknown"
+    }
+  ],
+  "lifts": [
+    {
+      "id": 2344,
+      "name": "6-Chair",
+      "area": "Back Bowls",
+      "peak": 8,
+      "type": "double",
+      "capacity": 2
+    },
+    {
+      "id": 2385,
+      "name": "Kensho SuperChair",
+      "area": "Peak 6",
+      "peak": 6,
+      "type": "six",
+      "capacity": 6
+    },
+    {
+      "id": 2386,
+      "name": "Zendo Chair",
+      "area": "Peak 6",
+      "peak": 6,
+      "type": "quad",
+      "capacity": 4
+    },
+    {
+      "id": 6911,
+      "name": "Freedom SuperChair",
+      "area": "Peak 7",
+      "peak": 7,
+      "type": "quad",
+      "capacity": 4
+    },
+    {
+      "id": 2396,
+      "name": "Independence SuperChair",
+      "area": "Peak 7",
+      "peak": 7,
+      "type": "six",
+      "capacity": 6
+    },
+    {
+      "id": 5963,
+      "name": "BreckConnect Gondola",
+      "area": "Peak 8",
+      "peak": 8,
+      "type": "gondola",
+      "capacity": 8
+    },
+    {
+      "id": 2445,
+      "name": "Colorado SuperChair",
+      "area": "Peak 8",
+      "peak": 8,
+      "type": "six",
+      "capacity": 6
+    },
+    {
+      "id": 2450,
+      "name": "Five SuperChair",
+      "area": "Peak 8",
+      "peak": 8,
+      "type": "quad",
+      "capacity": 4
+    },
+    {
+      "id": 2446,
+      "name": "Peak 8 SuperConnect",
+      "area": "Peak 8",
+      "peak": 8,
+      "type": "quad",
+      "capacity": 4
+    },
+    {
+      "id": 2451,
+      "name": "Rip's Ride",
+      "area": "Peak 8",
+      "peak": 8,
+      "type": "quad",
+      "capacity": 4
+    },
+    {
+      "id": 2448,
+      "name": "Rocky Mountain SuperChair",
+      "area": "Peak 8",
+      "peak": 8,
+      "type": "quad",
+      "capacity": 4
+    },
+    {
+      "id": 2452,
+      "name": "Snowflake",
+      "area": "Peak 8",
+      "peak": 8,
+      "type": "double",
+      "capacity": 2
+    },
+    {
+      "id": 2457,
+      "name": "Horseshoe Bowl T-Bar",
+      "area": "Peak 8",
+      "peak": 8,
+      "type": "t-bar",
+      "capacity": 2
+    },
+    {
+      "id": 2459,
+      "name": "Trygve's Platter",
+      "area": "Peak 8",
+      "peak": 8,
+      "type": "t-bar",
+      "capacity": 1
+    },
+    {
+      "id": 2455,
+      "name": "Admin Carpet 1",
+      "area": "Peak 8",
+      "peak": 8,
+      "type": "conveyor",
+      "capacity": 1
+    },
+    {
+      "id": 2456,
+      "name": "Admin Carpet 2",
+      "area": "Peak 8",
+      "peak": 8,
+      "type": "conveyor",
+      "capacity": 1
+    },
+    {
+      "id": 2454,
+      "name": "Peak 8 Kids Carpet 1",
+      "area": "Peak 8",
+      "peak": 8,
+      "type": "conveyor",
+      "capacity": 1
+    },
+    {
+      "id": 2397,
+      "name": "Peak 8 Kids Carpet 2",
+      "area": "Peak 8",
+      "peak": 8,
+      "type": "conveyor",
+      "capacity": 1
+    },
+    {
+      "id": 2458,
+      "name": "Tweener Carpet",
+      "area": "Peak 8",
+      "peak": 8,
+      "type": "conveyor",
+      "capacity": 1
+    },
+    {
+      "id": 2343,
+      "name": "Imperial SuperChair",
+      "area": "Peak 8 Imperial",
+      "peak": 8,
+      "type": "quad",
+      "capacity": 4
+    },
+    {
+      "id": 2505,
+      "name": "Beaver Run SuperChair",
+      "area": "Peak 9",
+      "peak": 9,
+      "type": "quad",
+      "capacity": 4
+    },
+    {
+      "id": 2506,
+      "name": "Mercury SuperChair",
+      "area": "Peak 9",
+      "peak": 9,
+      "type": "quad",
+      "capacity": 4
+    },
+    {
+      "id": 2507,
+      "name": "Quicksilver SuperChair",
+      "area": "Peak 9",
+      "peak": 9,
+      "type": "six",
+      "capacity": 6
+    },
+    {
+      "id": 2508,
+      "name": "A-Chair",
+      "area": "Peak 9",
+      "peak": 9,
+      "type": "triple",
+      "capacity": 3
+    },
+    {
+      "id": 2509,
+      "name": "C-Chair",
+      "area": "Peak 9",
+      "peak": 9,
+      "type": "double",
+      "capacity": 2
+    },
+    {
+      "id": 2510,
+      "name": "E-Chair",
+      "area": "Peak 9",
+      "peak": 9,
+      "type": "double",
+      "capacity": 2
+    },
+    {
+      "id": 2511,
+      "name": "Camelback Platter",
+      "area": "Peak 9",
+      "peak": 9,
+      "type": "t-bar",
+      "capacity": 1
+    },
+    {
+      "id": 2514,
+      "name": "El Dorado Platter",
+      "area": "Peak 9",
+      "peak": 9,
+      "type": "t-bar",
+      "capacity": 1
+    },
+    {
+      "id": 2461,
+      "name": "BR Adult Carpet",
+      "area": "Peak 9",
+      "peak": 9,
+      "type": "conveyor",
+      "capacity": 1
+    },
+    {
+      "id": 2512,
+      "name": "BR Kids Carpet",
+      "area": "Peak 9",
+      "peak": 9,
+      "type": "conveyor",
+      "capacity": 1
+    },
+    {
+      "id": 11325,
+      "name": "Camelback Carpet",
+      "area": "Peak 9",
+      "peak": 9,
+      "type": "conveyor",
+      "capacity": 1
+    },
+    {
+      "id": 2513,
+      "name": "El Dorado Carpet",
+      "area": "Peak 9",
+      "peak": 9,
+      "type": "conveyor",
+      "capacity": 1
+    },
+    {
+      "id": 2398,
+      "name": "Village Carpet A",
+      "area": "Peak 9",
+      "peak": 9,
+      "type": "conveyor",
+      "capacity": 1
+    },
+    {
+      "id": 2399,
+      "name": "Village Carpet B",
+      "area": "Peak 9",
+      "peak": 9,
+      "type": "conveyor",
+      "capacity": 1
+    },
+    {
+      "id": 2363,
+      "name": "Falcon SuperChair",
+      "area": "Peak 10",
+      "peak": 10,
+      "type": "six",
+      "capacity": 6
+    }
+  ]
+}

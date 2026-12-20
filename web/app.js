@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import {clipToPlot, color} from './common.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -10,8 +11,9 @@ const CLASS = [
   { n: 'Ground', c: '#e07b3c' }, { n: 'Low vegetation 0.3–2 m', c: '#2f6fe0' }, { n: 'Medium vegetation 2–5 m', c: '#5aa6f2' },
   { n: 'High vegetation >5 m', c: '#cfe6ff' }, { n: 'Building (LiDAR + NAIP NDVI)', c: '#d9534a' }, { n: 'Noise', c: '#8a8a8a' }];
 
-const state = { surface: 'fused_summer', exag: 1.4, minH: 3, ptMode: 0, season: 'summer', mode: 'scene' };
-let META, TREES, IMG, terrainH;
+const state = { surface: 'fused_summer', exag: 1.4, minH: 3, ptMode: 0, season: 'summer', mode: 'loading' };
+let META, TREES, IMG, terrainH, navigate, localRoutes=[], dirty=true;
+const invalidate=()=>{dirty=true;};
 const progress = (p, t) => { $('#loadBar').style.width = (p * 100) + '%'; if (t) $('#loadTxt').textContent = t; };
 
 async function bin(url, Type) { const r = await fetch(url); return new Type(await r.arrayBuffer()); }
@@ -69,6 +71,8 @@ scene.fog = new THREE.Fog(0x0b0e0d, 900, 2200);
 const camera = new THREE.PerspectiveCamera(42, 1, 1, 5000);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49; controls.minDistance = 40; controls.maxDistance = 1600;
+controls.addEventListener('change',invalidate);
+controls.addEventListener('start',()=>{camAnim=null;});
 const hemi = new THREE.HemisphereLight(0xdfe9ff, 0x2a2418, 1.1); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff3e0, 2.2); sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -420, right: 420, top: 420, bottom: -420, near: 10, far: 2000 });
@@ -77,7 +81,10 @@ scene.add(sun, sun.target);
 const world = new THREE.Group(); scene.add(world);
 
 function resize() {
-  const r = host.getBoundingClientRect(); renderer.setSize(r.width, r.height); camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+  const r = host.getBoundingClientRect();
+  if(!r.width || !r.height)return;
+  renderer.setSize(r.width, r.height); camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+  invalidate();
 }
 new ResizeObserver(resize).observe(host);
 
@@ -121,6 +128,76 @@ function groundAt(x, z) { // x,z in scene coords
   const c = Math.max(0, Math.min(N - 2, Math.floor(fx))), r = Math.max(0, Math.min(N - 2, Math.floor(fz))); const u = fx - c, v = fz - r;
   const h = (rr, cc) => terrainH[rr * N + cc];
   return (h(r, c) * (1 - u) + h(r, c + 1) * u) * (1 - v) + (h(r + 1, c) * (1 - u) + h(r + 1, c + 1) * u) * v;
+}
+
+// Draw the same EPSG:32613 samples in the perspective camera and in the
+// orthographic swipe comparison. Projecting after clipping preserves the
+// plot edge and keeps the tracks aligned through every height exaggeration.
+function paintSki(g,w,h,project,dpr) {
+  g.save();g.scale(dpr,dpr);g.lineJoin='round';g.lineCap='round';
+  const labels=[];
+  for(const {feature,lines} of localRoutes) {
+    const lift=feature.kind==='lift',p=new Path2D();
+    const small=feature.type==='conveyor';
+    let candidate=null,extent=0;
+    for(const line of lines) {
+      const points=line.map(project);
+      let prev=null,len=0;
+      for(const pt of points){
+        if(pt){
+          if(prev){p.lineTo(...pt);len+=Math.hypot(pt[0]-prev[0],pt[1]-prev[1]);}
+          else p.moveTo(...pt);
+        }
+        prev=pt;
+      }
+      if(len>extent){candidate=points;extent=len;}
+    }
+    const weight=small?2:lift?3.5:3.25;
+    g.lineWidth=weight+2.5;g.strokeStyle='rgba(255,255,255,.92)';g.stroke(p);
+    g.lineWidth=weight;g.strokeStyle=color(feature);g.stroke(p);
+    if(lift&&candidate?.[0]){
+      g.beginPath();g.arc(...candidate[0],small?3:4.4,0,2*Math.PI);
+      g.fillStyle=color(feature);g.fill();g.lineWidth=1.35;g.strokeStyle='white';g.stroke();
+    }
+    if(candidate && extent>(small?100:78))labels.push({feature,candidate,extent});
+  }
+  const avoid=[];
+  labels.sort((a,b)=>b.extent-a.extent).forEach(({feature,candidate})=>{
+    const text=feature.name.replace(' SuperChair','');
+    g.font='600 12px Switzer,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+    const width=g.measureText(text).width+19;
+    for(const t of [.52,.3,.73,.12,.9]){
+      const pt=candidate[Math.round((candidate.length-1)*t)];if(!pt)continue;
+      const x=pt[0],y=pt[1]-13;
+      if(x-width/2<4 || x+width/2>w-4 || y<57||y>h-44 || avoid.some(([a,b,c])=>Math.abs(a-x)<(c+width)/2+5&&Math.abs(b-y)<29))continue;
+      g.fillStyle='#112722ec';g.beginPath();g.roundRect(x-width/2,y-11,width,22,5);g.fill();
+      g.fillStyle='#fff';g.fillText(text,x,y+.5);
+      avoid.push([x,y,width]);break;
+    }
+  });
+  g.restore();
+}
+function paintSceneRoutes(){
+  const cv=$('#sceneRoutes');
+  if(!$('#lySki').checked){cv.hidden=true;return;}
+  cv.hidden=false;const w=host.clientWidth,h=host.clientHeight,dpr=renderer.getPixelRatio();
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
+    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  }
+  const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);
+  const [ox,oy]=META.origin_utm,s=META.size,vec=new THREE.Vector3();
+  paintSki(g,w,h,([a,b])=>{
+    const x=a-ox-s/2,z=s/2-(b-oy);
+    vec.set(x,(groundAt(x,z)+.8)*state.exag,z).project(camera);
+    if(vec.z>1||vec.z< -1 || !Number.isFinite(vec.x+vec.y))return null;
+    return [(.5+.5*vec.x)*w,(.5-.5*vec.y)*h];
+  },dpr);
+}
+function localAttribution(){
+  const ski=state.mode==='scene'?$('#lySki').checked:$('#cmpSki').checked;
+  $('#localAttribution').textContent=ski
+    ?'USGS 3DEP · NAIP · Satellite imagery · Data from OpenSkiData / OpenSkiMap.org, © OpenStreetMap contributors (ODbL), Skimap.org, Who’s On First, © Mapterhorn'
+    :'LiDAR: USGS 3DEP CO Central Western 2016 · Imagery: USDA NAIP, Vantor via Esri World Imagery, ESA Copernicus Sentinel-2, USGS/NASA Landsat 8–9 · Microsoft Planetary Computer';
 }
 
 // ---------------- points
@@ -225,10 +302,11 @@ async function setSurface(key) {
   state.surface = key; const s = SRC[key];
   $$('[data-src]').forEach(b => b.classList.toggle('on', b.dataset.src === key));
   const tex = await getTex(key);
+  if(state.surface!==key)return;
   terrainMat.map = tex; terrainMat.needsUpdate = true; pointMat.uniforms.tex.value = tex;
   const season = s.season || 'summer';
   if (season !== state.season) { state.season = season; setSun(season); colorTrees(); }
-  renderLegend();
+  renderLegend();invalidate();
 }
 
 // ---------------- camera views
@@ -237,13 +315,15 @@ const VIEWS = {
   lot: { p: [150, 150, 330], t: [-60, 30, 120] },
   forest: { p: [120, 190, 470], t: [-170, 50, 220] },
   top: { p: [0, 900, 1], t: [0, 0, 0] },
+  quicksilver: { p:[145,252,-245], t:[-120,22,128] },
 };
 let camAnim = null;
 function flyTo(name) {
   const v = VIEWS[name]; const from = { p: camera.position.clone(), t: controls.target.clone() };
   const ey = (a) => new THREE.Vector3(a[0], a[1] * (name === 'top' ? 1 : state.exag), a[2]);
   const to = { p: ey(v.p), t: ey(v.t) }; const t0 = performance.now();
-  camAnim = (now) => { const k = Math.min(1, (now - t0) / 1400), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  const ms=matchMedia('(prefers-reduced-motion: reduce)').matches?1:970;
+  camAnim = (now) => { const k = Math.min(1, Math.max(0,(now - t0) / ms)), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
     camera.position.lerpVectors(from.p, to.p, e); controls.target.lerpVectors(from.t, to.t, e); if (k >= 1) camAnim = null; };
 }
 
@@ -309,11 +389,12 @@ function renderLegend() {
   if ($('#lyVox').checked) parts.push(`<h4 style="margin-top:8px">Plant area density</h4><div class="ramp" style="background:linear-gradient(90deg,#0d2ebf,#3a7ae0,#c9f0ff)"></div><div class="rl"><span>0.2</span><span>6.8 m²/m³</span></div>`);
   if (state.surface === 'chm') parts.push(`<div class="ramp" style="background:linear-gradient(90deg,#440154,#21918c,#fde725)"></div><div class="rl"><span>0 m</span><span>30 m</span></div>`);
   if (state.surface === 'ndvi_2023') parts.push(`<div class="ramp" style="background:linear-gradient(90deg,#a50026,#ffffbf,#006837)"></div><div class="rl"><span>−0.1</span><span>0.6</span></div>`);
+  if ($('#lySki').checked) parts.push('<div class="li plot-key"><i style="--c:#0da363"></i>Green runs <i style="--c:#e74836"></i>Lifts &amp; carpets</div>');
   L.innerHTML = parts.join('');
 }
 
 // ---------------- compare mode
-const cmp = { split: 0.5, zoom: 1, cx: 0.5, cy: 0.5, imgs: {} };
+const cmp = { split: 0.5, zoom: 1, cx: 0.5, cy: 0.5, imgs: {},seq:0 };
 async function cmpImg(key) {
   if (cmp.imgs[key]) return cmp.imgs[key];
   const s = SRC[key]; cmp.imgs[key] = s.canvas || await loadImage(s.url); return cmp.imgs[key];
@@ -325,13 +406,20 @@ function cmpOptions() {
 }
 async function drawCompare() {
   const cv = $('#cmpCanvas'), wrap = $('#cmpWrap'); const r = wrap.getBoundingClientRect(); const dpr = Math.min(devicePixelRatio, 2);
+  if(!r.width||!r.height)return;
+  const seq=++cmp.seq;
   cv.width = r.width * dpr; cv.height = r.height * dpr; const g = cv.getContext('2d');
   const [A, B] = await Promise.all([cmpImg($('#cmpL').value), cmpImg($('#cmpR').value)]);
+  if(seq!==cmp.seq)return;
   const side = Math.min(cv.width, cv.height) * cmp.zoom; const ox = cv.width / 2 - cmp.cx * side, oy = cv.height / 2 - cmp.cy * side;
   g.fillStyle = '#0b0e0d'; g.fillRect(0, 0, cv.width, cv.height);
   const draw = (img, key) => { g.imageSmoothingEnabled = !SRC[key].pixel; g.drawImage(img, ox, oy, side, side); };
   g.save(); g.beginPath(); g.rect(0, 0, cv.width * cmp.split, cv.height); g.clip(); draw(A, $('#cmpL').value); g.restore();
   g.save(); g.beginPath(); g.rect(cv.width * cmp.split, 0, cv.width, cv.height); g.clip(); draw(B, $('#cmpR').value); g.restore();
+  if($('#cmpSki').checked){
+    const [x0,y0]=META.origin_utm,S=META.size;
+    paintSki(g,r.width,r.height,([x,y])=>[(ox+side*(x-x0)/S)/dpr,(oy+side*(1-(y-y0)/S))/dpr],dpr);
+  }
   $('#cmpDiv').style.left = (cmp.split * 100) + '%';
   const tag = k => `${SRC[k].label} · ${SRC[k].meta}`; $('#cmpTagL').textContent = tag($('#cmpL').value); $('#cmpTagR').textContent = tag($('#cmpR').value);
 }
@@ -343,7 +431,7 @@ function initCompare() {
     if (drag.div) cmp.split = Math.max(0.02, Math.min(0.98, (e.clientX - r.left) / r.width));
     else { const side = Math.min(r.width, r.height) * cmp.zoom; cmp.cx = drag.cx - (e.clientX - drag.x) / side; cmp.cy = drag.cy - (e.clientY - drag.y) / side; }
     drawCompare(); });
-  wrap.addEventListener('pointerup', () => drag = null);
+  for(const name of ['pointerup','pointercancel','lostpointercapture']) wrap.addEventListener(name, () => drag = null);
   wrap.addEventListener('wheel', e => { e.preventDefault(); cmp.zoom = Math.max(1, Math.min(12, cmp.zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); drawCompare(); }, { passive: false });
   new ResizeObserver(() => state.mode === 'compare' && drawCompare()).observe(wrap);
 }
@@ -376,7 +464,7 @@ function viewCanvas(v) { if (v.src === 'hr') { const c = document.createElement(
 async function drapeView(v) {
   let key = v.key;
   if (v.src !== 'hr') { key = 'scene_' + v.id; if (!SRC[key]) SRC[key] = { label: viewName(v), canvas: sceneCanvas(v, 1), pixel: true, season: v.season, meta: `${v.gsd} m · cloud ${(v.cloud * 100).toFixed(0)}% · snow ${(v.snow * 100).toFixed(0)}%` }; }
-  setMode('scene'); await setSurface(key);
+  await navigate('scene'); await setSurface(key);
 }
 function renderRanking() {
   const vs = allViews().filter(v => rankSeason === 'all' || v.season === rankSeason).sort((a, b) => b.score - a.score);
@@ -452,18 +540,25 @@ function drawPheno() {
 }
 
 // ---------------- modes & controls
-function setMode(m) {
-  state.mode = m; $$('.mode').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); $$('.view').forEach(v => v.classList.toggle('on', v.id === m));
-  $('#panel').style.display = m === 'scene' ? '' : 'none'; document.body.dataset.mode = m; $('.layout').style.gridTemplateColumns = m === 'scene' ? '' : '1fr';
+export function activate(m) {
+  state.mode = m;
   if (m === 'compare') requestAnimationFrame(drawCompare);
   if (m === 'seasons') renderSeasons();
   if (m === 'ranking') renderRanking();
   if (m === 'scene') requestAnimationFrame(resize);
   renderLegend(); $('#treeCard').hidden = true;
-  $('.attrib').style.display = (m === 'scene' || m === 'compare') ? '' : 'none';
+  localAttribution();invalidate();
+}
+export function viewPlot(){
+  $('#lySki').checked=true;$('#lyTerrain').checked=true;terrain.visible=true;
+  $('#orbit').checked=false;controls.autoRotate=false;
+  setSurface('fused_winter');flyTo('quicksilver');renderLegend();localAttribution();invalidate();
 }
 function wire() {
-  $$('.mode').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  $('#panel').addEventListener('input',invalidate);
+  $('#panel').addEventListener('click',invalidate);
+  $('#lySki').onchange=()=>{localAttribution();renderLegend();invalidate();};
+  $('#cmpSki').onchange=()=>{localAttribution();drawCompare();};
   $('#lyTerrain').onchange = e => terrain.visible = e.target.checked;
   $('#lyPoints').onchange = e => { points.visible = e.target.checked; renderLegend(); };
   $('#lyVox').onchange = e => { voxels.visible = e.target.checked; renderLegend(); };
@@ -484,10 +579,12 @@ function renderKPIs() {
 }
 
 // ---------------- boot
-(async function boot() {
+export async function boot(go,data) {
+  navigate=go;
   try {
     progress(0.05, 'Loading site metadata…');
-    [META, TREES, IMG] = await Promise.all([fetch(D + 'meta.json').then(r => r.json()), fetch(D + 'trees.json').then(r => r.json()), fetch(D + 'imagery.json').then(r => r.json())]);
+    META=data.meta;localRoutes=clipToPlot(data.features,META);
+    [TREES, IMG] = await Promise.all([fetch(D + 'trees.json').then(r => r.json()), fetch(D + 'imagery.json').then(r => r.json())]);
     buildRegistry(); renderPanel(); renderKPIs(); cmpOptions();
     progress(0.2, 'Loading terrain…');
     terrainH = await bin(D + 'terrain.bin', Float32Array); buildTerrain();
@@ -501,12 +598,13 @@ function renderKPIs() {
     world.scale.y = state.exag; const v = VIEWS.overview; camera.position.set(...v.p); controls.target.set(...v.t);
     wire(); initCompare(); initTimeline(); renderStats(); resize();
     progress(1); setTimeout(() => $('#loading').classList.add('done'), 200);
-  } catch (e) { console.error(e); $('#loadTxt').textContent = 'Could not load data: ' + e.message; }
-})();
+  } catch (e) { $('#loadTxt').textContent = 'Could not load data: ' + e.message;throw e; }
+}
 renderer.setAnimationLoop((now) => {
+  if (state.mode!=='scene')return;
   if (camAnim) camAnim(now);
   controls.update();
   if (pointMat) pointMat.uniforms.scale.value = renderer.getPixelRatio();
-  if (state.mode === 'scene') renderer.render(scene, camera);
+  if(dirty||camAnim) {renderer.render(scene,camera);paintSceneRoutes();dirty=false;}
 });
-window.__fl = { state, setSurface, setMode, flyTo, camera, controls };
+window.__fl = { state, setSurface, setMode:m=>navigate(m), flyTo, camera, controls };

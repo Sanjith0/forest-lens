@@ -1,0 +1,373 @@
+{
+  "sources": {
+    "guide": "https://www.breckenridge.com/the-mountain/about-the-mountain/base-areas-and-progression.aspx",
+    "gettingAround": "https://www.breckenridge.com/travel-guide/getting-around-breck.aspx",
+    "fivePeaks": "https://www.breckenridge.com/deals-and-promos/five-peaks.aspx",
+    "winterMap": "https://www.breckenridge.com/-/aemasset/digital-experience-assets-library/destination-resorts/breckenridge/mountain-operations/winter-2026-2027/20261103_BR_winter-trail_map_001.pdf",
+    "maps": "https://www.breckenridge.com/the-mountain/about-the-mountain/trail-map.aspx",
+    "terrain": "https://www.breckenridge.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+    "snow": "https://www.breckenridge.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx"
+  },
+  "liftStats": {
+    "BreckConnect Gondola": {"ft":396,"m":121,"terrain":[]},
+    "Colorado SuperChair": {"ft":1325,"m":404,"terrain":["Blue","Black","DoubleBlack"]},
+    "Quicksilver SuperChair": {"ft":632,"m":193,"terrain":["Green"]},
+    "Falcon SuperChair": {"ft":1404,"m":428,"terrain":["Black","DoubleBlack"]},
+    "Independence SuperChair": {"ft":1320,"m":402,"terrain":["Blue","Black"]},
+    "Kensho SuperChair": {"ft":1536,"m":468,"terrain":["Blue","Black","DoubleBlack","Extreme"]},
+    "Freedom SuperChair": {"ft":1037,"m":316,"terrain":["Blue","Black"]},
+    "Zendo Chair": {"ft":317,"m":97,"terrain":["Blue"]},
+    "Peak 8 SuperConnect": {"ft":1424,"m":434,"terrain":["Blue","Black","DoubleBlack"]},
+    "Beaver Run SuperChair": {"ft":1591,"m":485,"terrain":["Blue","Black","DoubleBlack"]},
+    "Mercury SuperChair": {"ft":1466,"m":447,"terrain":["Blue","Black","DoubleBlack"]},
+    "Rocky Mountain SuperChair": {"ft":1248,"m":380,"terrain":["Blue","Black"]},
+    "Imperial SuperChair": {"ft":939,"m":286,"terrain":["Black","DoubleBlack","Extreme"]},
+    "Rip's Ride": {"ft":306,"m":93,"terrain":["Green","Blue"]},
+    "Five SuperChair": {"ft":990,"m":302,"terrain":["Green","Blue"]},
+    "A-Chair": {"ft":620,"m":189,"terrain":["Green"]},
+    "C-Chair": {"ft":1253,"m":382,"terrain":["Blue","Black"]},
+    "E-Chair": {"ft":967,"m":296,"terrain":["Blue","Black","DoubleBlack"]},
+    "6-Chair": {"ft":990,"m":302,"terrain":["Black","DoubleBlack"]},
+    "Snowflake": {"ft":631,"m":192,"terrain":["Green","Blue"]},
+    "Horseshoe Bowl T-Bar": {"ft":1234,"m":376,"terrain":["Black","DoubleBlack"]}
+  },
+  "parkSizes": {"Eldorado Terrain Park":"Small","American Park":"Medium","Freeway Terrain Park":"Large"},
+  "peaks": [
+    {
+      "peak": 6,
+      "summit": {"ft":12573,"m":3832},
+      "ability": "Intermediate and above",
+      "tagline": "Blue runs above treeline",
+      "summary": "Strong intermediates can ski open alpine slopes here. Peak 6 has no town base, so approach from Peak 7.",
+      "bases": [],
+      "progression": [
+        {
+          "title": "Into the alpine",
+          "text": "Ride Zendo to reach Kensho. From the top of Kensho, Bliss and Reverie offer two blue descents.",
+          "features": ["Zendo Chair", "Kensho SuperChair", "Bliss", "Reverie"]
+        },
+        {
+          "title": "Beyond the lifts",
+          "text": "Wonderland is lift-served expert terrain. Beyond Bowl requires a hike, as do Serenity Bowl and Six Senses, which carry the separate Extreme rating.",
+          "features": ["Wonderland", "Beyond Bowl", "Serenity Bowl", "Six Senses"]
+        }
+      ]
+    },
+    {
+      "peak": 7,
+      "summit": {"ft":12655,"m":3857},
+      "ability": "Intermediate and above",
+      "tagline": "Rolling blues below treeline",
+      "summary": "Wide runs link the Independence and Freedom chairs. There’s no beginner terrain on Peak 7.",
+      "bases": [
+        {
+          "name": "Peak 7 Base",
+          "access": "Leave the BreckConnect Gondola at the Peak 7 stop for Independence SuperChair.",
+          "services": "The base has lift tickets, rentals and dining.",
+          "features": ["BreckConnect Gondola", "Independence SuperChair"]
+        }
+      ],
+      "progression": [
+        {
+          "title": "Longer turns",
+          "text": "Try the long blue Monte Cristo or Pioneer from Independence. Freedom gives intermediates another way back up the mountain.",
+          "features": ["Independence SuperChair", "Monte Cristo", "Pioneer", "Freedom SuperChair"]
+        },
+        {
+          "title": "Across the mountain",
+          "text": "Peak 6 Parkway leads toward Zendo Chair. Claimjumper goes toward Peak 8. Both are blue runs. For advanced high alpine terrain, look for access to the Horseshoe Bowl T-Bar.",
+          "features": ["Peak 6 Parkway", "Zendo Chair", "Claimjumper", "Horseshoe Bowl T-Bar"]
+        },
+        {
+          "title": "Above the trees",
+          "text": "Peak 7 Bowl is a double black for experts. Reaching it involves a traverse or hike.",
+          "features": ["Peak 7 Bowl"]
+        }
+      ]
+    },
+    {
+      "peak": 8,
+      "summit": {"ft":13005,"m":3964},
+      "ability": "All abilities",
+      "tagline": "First turns to Imperial Bowl",
+      "summary": "The learning area sits beside the main base. Higher up, the terrain changes from wooded runs to steep, open bowls.",
+      "bases": [
+        {
+          "name": "Peak 8 Base",
+          "access": "Ride the BreckConnect Gondola from town past Peak 7. Start at Rip’s Ride or Five for easier terrain. Colorado and Rocky Mountain serve intermediate and harder terrain.",
+          "services": "Find tickets, passes, ski school, rentals, shops and dining here.",
+          "features": ["BreckConnect Gondola", "Rip's Ride", "Five SuperChair", "Colorado SuperChair", "Rocky Mountain SuperChair"]
+        }
+      ],
+      "progression": [
+        {
+          "title": "From carpets to chairs",
+          "text": "Practice stopping on the carpets near Rip’s Ride. When you can link turns, try Dyersville. Breck also suggests Five to Springmeier. The winter map marks Springmeier green, but the directory lists it as blue. Check posted signs.",
+          "features": ["Rip's Ride", "Dyersville", "Five SuperChair", "Springmeier"]
+        },
+        {
+          "title": "Steeper pitches",
+          "text": "Crescendo adds steeper sections to a blue descent. Duke’s Run is a step up to a black diamond.",
+          "features": ["Crescendo", "Duke's Run"]
+        },
+        {
+          "title": "High alpine terrain",
+          "text": "Take Colorado toward 6-Chair, or Rocky Mountain toward the Horseshoe Bowl T-Bar and North Bowl. Expect advanced, often ungroomed terrain. The map and progression guide treat Upper 4 O’Clock as a black diamond, though the directory lists it as blue.",
+          "features": ["Colorado SuperChair", "6-Chair", "Upper 4 O'Clock", "Rocky Mountain SuperChair", "Horseshoe Bowl T-Bar", "North Bowl Gate"]
+        },
+        {
+          "title": "Lift access or a hike?",
+          "text": "Imperial Ridge, Imperial Bowl, Contest Bowl, Horseshoe Bowl and Whale’s Tail are lift-served expert terrain. Snow White and Lake Chutes require a hike and carry an Extreme rating.",
+          "features": ["Imperial SuperChair", "Imperial Ridge", "Imperial Bowl", "Contest Bowl", "Horseshoe Bowl", "Whale's Tail", "Snow White", "Lake Chutes"]
+        }
+      ]
+    },
+    {
+      "peak": 9,
+      "summit": {"ft":13195,"m":4022},
+      "ability": "All abilities",
+      "tagline": "Gentle greens near Main Street",
+      "summary": "Choose between two starting points close to downtown. Peak 9 offers tickets, rentals, lessons and dining. The lower slopes suit first turns, with wide blue runs farther up.",
+      "bases": [
+        {
+          "name": "The Village",
+          "access": "Start near Main Street on the Quicksilver learning carpets. Once you can stop and link turns, take Quicksilver SuperChair for the long green runs above the Village.",
+          "services": "Ski school meets here.",
+          "features": ["Village Carpet A", "Village Carpet B", "Quicksilver SuperChair", "Silverthorne", "Red Rover"]
+        },
+        {
+          "name": "Beaver Run",
+          "access": "Start here for blue runs higher on Peak 9. Beaver Run SuperChair leaves from this base.",
+          "services": "Beaver Run has lift tickets, rentals and ski school.",
+          "features": ["Beaver Run SuperChair", "Columbia", "Sundown"]
+        }
+      ],
+      "progression": [
+        {
+          "title": "Build confidence",
+          "text": "Practice linked turns on wide, gentle Silverthorne. When you can control your speed through turns, try blues off Beaver Run, Mercury or C-Chair.",
+          "features": ["Silverthorne", "Beaver Run SuperChair", "Mercury SuperChair", "C-Chair", "Columbia", "Bonanza"]
+        },
+        {
+          "title": "Black diamonds and beyond",
+          "text": "Try American or Volunteer before moving to Peak 10. E-Chair serves expert terrain, while The Back 9 and Twin Chutes require a hike.",
+          "features": ["American", "Volunteer", "E-Chair", "E-Lift Line", "The Back 9", "Twin Chutes"]
+        }
+      ]
+    },
+    {
+      "peak": 10,
+      "summit": {"ft":13639,"m":4157},
+      "ability": "Advanced and expert only",
+      "tagline": "Steep pitches and glades",
+      "summary": "Reach Falcon SuperChair from Peak 9 rather than a separate town base. Every descent on Peak 10 is black or double black.",
+      "bases": [],
+      "progression": [
+        {
+          "title": "Under the chair",
+          "text": "After black diamonds on Peaks 8 or 9, try Centennial, Crystal or Doublejack near the Falcon lift line.",
+          "features": ["Falcon SuperChair", "Centennial", "Crystal", "Doublejack"]
+        },
+        {
+          "title": "Trees and expert terrain",
+          "text": "The Burn adds trees to a black-diamond descent. Mustang is a double black for experts.",
+          "features": ["The Burn", "Mustang"]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "title": "Silverthorne from the Village",
+      "peaks": [9],
+      "level": "Green",
+      "description": "Ride Quicksilver SuperChair from the Village. Join Silverthorne for a gentle run back toward the base. The full trail starts higher than the lift.",
+      "features": ["Quicksilver SuperChair", "Silverthorne"],
+      "source": "gettingAround"
+    },
+    {
+      "title": "Columbia from Beaver Run",
+      "peaks": [9],
+      "level": "Blue",
+      "description": "Ride Beaver Run SuperChair up Peak 9. Take Columbia down toward Mercury SuperChair.",
+      "features": ["Beaver Run SuperChair", "Columbia", "Mercury SuperChair"],
+      "source": "winterMap"
+    },
+    {
+      "title": "Dyersville by the learning area",
+      "peaks": [8],
+      "level": "Green",
+      "description": "Take Rip’s Ride above the learning area, then follow Dyersville back toward the Peak 8 base.",
+      "features": ["Rip's Ride", "Dyersville"],
+      "source": "winterMap"
+    },
+    {
+      "title": "Crescendo to the base",
+      "peaks": [8],
+      "level": "Blue",
+      "description": "Ride Colorado SuperChair toward Vista Haus. Follow signs for Crescendo, a blue with steeper sections on the way back to Peak 8.",
+      "features": ["Colorado SuperChair", "Crescendo"],
+      "source": "winterMap"
+    },
+    {
+      "title": "Imperial Bowl",
+      "peaks": [8],
+      "level": "DoubleBlack",
+      "description": "From Imperial SuperChair, follow the marked access to Imperial Bowl. This lift-served bowl is for experts only.",
+      "features": ["Imperial SuperChair", "Imperial Bowl"],
+      "source": "fivePeaks"
+    },
+    {
+      "title": "Monte Cristo cruise",
+      "peaks": [7],
+      "level": "Blue",
+      "description": "Ride Independence SuperChair from the Peak 7 base, then follow Monte Cristo for a long blue descent.",
+      "features": ["Independence SuperChair", "Monte Cristo"],
+      "source": "gettingAround"
+    },
+    {
+      "title": "Bliss above treeline",
+      "peaks": [6],
+      "level": "Blue",
+      "description": "Take Kensho SuperChair above treeline. Choose Bliss for an open alpine blue best suited to confident intermediates.",
+      "features": ["Kensho SuperChair", "Bliss"],
+      "source": "guide"
+    },
+    {
+      "title": "Reverie beside Kensho",
+      "peaks": [6],
+      "level": "Blue",
+      "description": "Ride Kensho SuperChair and follow Reverie from the top. This blue follows the lift line down toward the trees.",
+      "features": ["Kensho SuperChair", "Reverie"],
+      "source": "winterMap"
+    },
+    {
+      "title": "Centennial on Peak 10",
+      "peaks": [10],
+      "level": "Black",
+      "description": "Ride Falcon SuperChair, then take Centennial for a steep run alongside the chair.",
+      "features": ["Falcon SuperChair", "Centennial"],
+      "source": "winterMap"
+    },
+    {
+      "title": "The Burn glades",
+      "peaks": [10],
+      "level": "Black",
+      "description": "From Falcon SuperChair, look for the marked entrance to The Burn. Choose this black diamond only if you’re comfortable skiing in trees.",
+      "features": ["Falcon SuperChair", "The Burn"],
+      "source": "gettingAround"
+    },
+    {
+      "title": "Red Rover from Quicksilver",
+      "peaks": [9],
+      "level": "Green",
+      "description": "From the Village, ride Quicksilver SuperChair and look for signs to Red Rover. This green run is another option for practicing linked turns on lower Peak 9.",
+      "features": ["Quicksilver SuperChair", "Red Rover"],
+      "source": "gettingAround"
+    },
+    {
+      "title": "American from Beaver Run",
+      "peaks": [9],
+      "level": "Black",
+      "description": "Ride Beaver Run SuperChair and follow signs for American, a black diamond. American Terrain Park and the green Lower American are separate features.",
+      "features": ["Beaver Run SuperChair", "American"],
+      "source": "winterMap"
+    },
+    {
+      "title": "E-Lift Line",
+      "peaks": [9],
+      "level": "DoubleBlack",
+      "description": "E-Lift Line follows the steep terrain beside E-Chair. This double black is for experts; check the posted access and closures before leaving the chair.",
+      "features": ["E-Chair", "E-Lift Line"],
+      "source": "winterMap"
+    },
+    {
+      "title": "Pioneer to Peak 7 Base",
+      "peaks": [7],
+      "level": "Blue",
+      "description": "From Independence SuperChair, take Pioneer for a long intermediate descent toward the Peak 7 base. Watch for posted slow zones and merging trails.",
+      "features": ["Independence SuperChair", "Pioneer"],
+      "source": "winterMap"
+    },
+    {
+      "title": "Crystal beside Falcon",
+      "peaks": [10],
+      "level": "Black",
+      "description": "Ride Falcon SuperChair and follow Crystal alongside the lift. This black diamond descends toward TenMile Station. There is no easier run down Peak 10.",
+      "features": ["Falcon SuperChair", "Crystal"],
+      "source": "winterMap"
+    },
+    {
+      "title": "Town to Peaks 7 and 8",
+      "peaks": [7, 8],
+      "level": "Transfer",
+      "description": "Board the BreckConnect Gondola in town. Get off at Peak 7 or stay aboard for Peak 8.",
+      "features": ["BreckConnect Gondola"],
+      "source": "gettingAround"
+    },
+    {
+      "title": "Peak 7 to Peak 6",
+      "peaks": [7, 6],
+      "level": "Transfer",
+      "description": "From Independence, follow signs for the blue Peak 6 Parkway to Zendo Chair. Ride Zendo to reach Kensho SuperChair.",
+      "features": ["Independence SuperChair", "Peak 6 Parkway", "Zendo Chair", "Kensho SuperChair"],
+      "source": "winterMap"
+    },
+    {
+      "title": "Peak 6 to Peak 7",
+      "peaks": [6, 7],
+      "level": "Transfer",
+      "description": "Near Horizon Hut, look for the blue Lost Horizon trail toward Peak 7. Follow signs for Freedom SuperChair to ride back up Peak 7.",
+      "features": ["Lost Horizon", "Freedom SuperChair"],
+      "source": "winterMap"
+    },
+    {
+      "title": "Peak 7 to Peak 8 on skis",
+      "peaks": [7, 8],
+      "level": "Transfer",
+      "description": "Ride Independence SuperChair and follow signs for Claimjumper. This blue connects Peak 7 to Peak 8.",
+      "features": ["Independence SuperChair", "Claimjumper"],
+      "source": "gettingAround"
+    },
+    {
+      "title": "Peak 8 to Peak 7",
+      "peaks": [8, 7],
+      "level": "Transfer",
+      "description": "Ride Rocky Mountain SuperChair. Look for the blue Columbine traverse toward Peak 7, then follow signs for Pioneer and the Peak 7 base.",
+      "features": ["Rocky Mountain SuperChair", "Columbine", "Pioneer"],
+      "source": "winterMap"
+    },
+    {
+      "title": "Peak 8 to Peak 9",
+      "peaks": [8, 9],
+      "level": "Transfer",
+      "description": "From Five SuperChair, follow signs for Sawmill toward Peak 9, then Lower Sawmill toward Beaver Run. Breck’s guides differ on the difficulty of Sawmill. Check posted ratings.",
+      "features": ["Five SuperChair", "Sawmill", "Lower Sawmill"],
+      "source": "winterMap"
+    },
+    {
+      "title": "Peak 9 to Peak 8",
+      "peaks": [9, 8],
+      "level": "Transfer",
+      "description": "Board Peak 8 SuperConnect on Peak 9. Stay aboard at the midstation, which is for loading only.",
+      "features": ["Peak 8 SuperConnect"],
+      "source": "winterMap"
+    },
+    {
+      "title": "Peak 9 to Peak 10",
+      "peaks": [9, 10],
+      "level": "Transfer",
+      "description": "Ride Quicksilver SuperChair and follow signs near TenMile Station for Falcon SuperChair. Only advanced and expert skiers and riders should board Falcon.",
+      "features": ["Quicksilver SuperChair", "Falcon SuperChair"],
+      "source": "winterMap"
+    },
+    {
+      "title": "Peak 10 to Peak 9",
+      "peaks": [10, 9],
+      "level": "Transfer",
+      "description": "Centennial is a black diamond down Peak 10 toward TenMile Station. Near the bottom of Falcon, follow signs for Lower Lehman toward the Peak 9 base. Only the lower trail is green.",
+      "features": ["Centennial", "Lower Lehman"],
+      "source": "winterMap"
+    }
+  ]
+}
