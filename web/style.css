@@ -59,13 +59,13 @@ button{cursor:pointer}
 .hist{margin-top:12px}
 .hist canvas{width:100%;height:70px}
 .note{font-size:var(--text-xs);color:var(--faint);margin-top:10px;line-height:1.45}
-.overlay-legend{position:absolute;right:14px;bottom:34px;max-width:290px;background:color-mix(in srgb,var(--bg) 78%,transparent);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;font-size:var(--text-xs);backdrop-filter:blur(6px);min-width:170px}
+.overlay-legend{position:absolute;right:14px;bottom:40px;max-width:290px;background:color-mix(in srgb,var(--bg) 78%,transparent);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;font-size:var(--text-xs);backdrop-filter:blur(6px);min-width:170px}
 .overlay-legend .li{display:flex;align-items:center;gap:8px;padding:2px 0;color:var(--muted)}
 .overlay-legend .li i{width:9px;height:9px;border-radius:50%;background:var(--c)}
 .overlay-legend .ramp{height:8px;border-radius:4px;margin:6px 0 3px}
 .overlay-legend .rl{display:flex;justify-content:space-between;color:var(--faint);font-family:var(--mono)}
 .overlay-legend h4{font-weight:500;font-size:var(--text-xs);color:var(--text);margin-bottom:4px}
-.attrib{position:absolute;left:12px;bottom:8px;right:12px;font-size:.75rem;color:var(--faint);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.attrib{position:absolute;left:8px;bottom:6px;max-width:calc(100% - 16px);width:max-content;padding:3px 8px;border-radius:5px;background:rgba(8,11,10,.82);color:var(--muted);font-size:.75rem;color:var(--faint);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tree-card{position:absolute;left:14px;top:14px;width:250px;background:color-mix(in srgb,var(--bg) 85%,transparent);border:1px solid var(--line2);border-radius:var(--r);padding:12px 14px;backdrop-filter:blur(6px)}
 .tree-card h4{font-family:var(--display);font-weight:500;font-size:var(--text-lg);margin-bottom:8px}
 .tree-card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:var(--text-sm)}
