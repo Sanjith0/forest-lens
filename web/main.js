@@ -40,7 +40,7 @@ async function change(m,plot=false) {
     forest?.activate('ski');explorer?.show();return;
   }
   try{
-    if(!forestStart)forestStart=Promise.all([import('./app.js'),bundle]).then(async([app,data])=>{
+    if(!forestStart)forestStart=Promise.all([import('./app.js?v=2'),bundle]).then(async([app,data])=>{
       await app.boot(change,data);forest=app;return app;
     });
     const app=await forestStart;
