@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forest Lens · Peak 9, Breckenridge</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&f[]=zodiak@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.183.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.183.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2 5 13h4l-3 5h12l-3-5h4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 18v4" stroke="currentColor" stroke-width="1.6"/></svg>
+    <div>
+      <div class="title">Forest Lens</div>
+      <div class="sub">Peak 9 Parking · 500 S Park Ave, Breckenridge CO</div>
+    </div>
+  </div>
+  <nav class="modes" role="tablist">
+    <button class="mode on" data-mode="scene">3D scene</button>
+    <button class="mode" data-mode="compare">Swipe compare</button>
+    <button class="mode" data-mode="seasons">Season matrix</button>
+    <button class="mode" data-mode="ranking">Best view ranking</button>
+  </nav>
+  <div class="kpis" id="kpis"></div>
+</header>
+
+<main class="layout">
+  <section class="stage" id="stage">
+    <div id="scene" class="view on"></div>
+    <div id="compare" class="view">
+      <div class="cmp-bar">
+        <label>Left <select id="cmpL"></select></label>
+        <span class="cmp-hint">Drag the divider · scroll to zoom · drag to pan</span>
+        <label>Right <select id="cmpR"></select></label>
+      </div>
+      <div class="cmp-wrap" id="cmpWrap">
+        <canvas id="cmpCanvas"></canvas>
+        <div class="cmp-div" id="cmpDiv"><span></span></div>
+        <div class="cmp-tag l" id="cmpTagL"></div><div class="cmp-tag r" id="cmpTagR"></div>
+      </div>
+    </div>
+    <div id="seasons" class="view">
+      <div class="season-head">
+        <p>Each column is a season. The top row shows the 10 m Sentinel-2 median of every clear pass. The bottom row shows Forest Lens fusion: seasonal color unmixed into canopy and ground, then laid onto 0.3 m NAIP crown texture. Hover to compare the same spot across all eight tiles.</p>
+      </div>
+      <div class="season-grid" id="seasonGrid"></div>
+    </div>
+    <div id="ranking" class="view">
+      <div class="rank-wrap">
+        <div class="rank-top">
+          <div>
+            <h2>Which view is the most complete?</h2>
+            <p class="muted">Every pass gets a 0–100 score from five parts: clear sky 38%, ground resolution 22%, sun angle 15% (low sun means long shadows on these slopes), snow-free ground outside winter 15% and recency 10%. Winter passes compete with each other, so snow doesn't count against them.</p>
+          </div>
+          <div class="seg" id="rankSeason">
+            <button data-s="all" class="on">All</button><button data-s="winter">Winter</button><button data-s="spring">Spring</button><button data-s="summer">Summer</button><button data-s="fall">Fall</button>
+          </div>
+        </div>
+        <div class="best-cards" id="bestCards"></div>
+        <div class="chart-card">
+          <div class="chart-head"><h3>Every pass, 2023–2026</h3><div class="legend-inline" id="tlLegend"></div></div>
+          <canvas id="timeline" height="260"></canvas>
+          <div class="tl-tip" id="tlTip"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-head"><h3>Seasonal signal from clear passes</h3><div class="legend-inline"><i style="--c:var(--veg)"></i>Median NDVI <i style="--c:var(--snow)"></i>Snow cover</div></div>
+          <canvas id="pheno" height="200"></canvas>
+        </div>
+        <table class="rank-table" id="rankTable"></table>
+      </div>
+    </div>
+
+    <div class="overlay-legend" id="legend"></div>
+    <div class="attrib">LiDAR: USGS 3DEP CO Central Western 2016 · Imagery: USDA NAIP, Vantor via Esri World Imagery, ESA Copernicus Sentinel-2, USGS/NASA Landsat 8–9 · Read through Microsoft Planetary Computer</div>
+    <div class="tree-card" id="treeCard" hidden></div>
+    <div class="loading" id="loading"><div class="bar"><i id="loadBar"></i></div><span id="loadTxt">Loading LiDAR…</span></div>
+  </section>
+
+  <aside class="panel" id="panel">
+    <div class="psec">
+      <h3>Surface</h3>
+      <div class="group-label">Fused 0.3 m seasonal views</div>
+      <div class="chips" id="srcFused"></div>
+      <div class="group-label">Single-source passes</div>
+      <div class="src-list" id="srcHires"></div>
+      <div class="group-label">Analysis layers</div>
+      <div class="chips" id="srcAnalysis"></div>
+    </div>
+    <div class="psec">
+      <h3>Layers</h3>
+      <label class="tog"><input type="checkbox" id="lyTerrain" checked><span>Draped terrain</span></label>
+      <label class="tog"><input type="checkbox" id="lyPoints"><span>LiDAR points</span></label>
+      <div class="sub-ctl" id="ptCtl">
+        <div class="seg sm" id="ptMode"><button data-m="0" class="on">Class</button><button data-m="1">Height</button><button data-m="2">Imagery</button></div>
+      </div>
+      <label class="tog"><input type="checkbox" id="lyVox"><span>Plant area density voxels</span></label>
+      <label class="tog"><input type="checkbox" id="lyTrees" checked><span>Detected trees</span></label>
+      <div class="slider"><span>Vertical exaggeration</span><input type="range" id="exag" min="1" max="3" step="0.1" value="1.4"><b id="exagV">1.4×</b></div>
+      <div class="slider"><span>Min tree height</span><input type="range" id="minH" min="2" max="25" step="1" value="3"><b id="minHV">3 m</b></div>
+    </div>
+    <div class="psec">
+      <h3>Views</h3>
+      <div class="chips" id="cams">
+        <button data-c="overview">Overview</button><button data-c="lot">Peak 9 lot</button><button data-c="forest">Forest edge</button><button data-c="top">Top-down</button>
+      </div>
+      <label class="tog"><input type="checkbox" id="orbit"><span>Slow orbit</span></label>
+    </div>
+    <div class="psec" id="stats"></div>
+  </aside>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

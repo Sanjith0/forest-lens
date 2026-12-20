@@ -1,0 +1,5 @@
+data/
+*.npy
+ref_esri.jpg
+diag.jpg
+log_*
